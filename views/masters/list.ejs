@@ -1,0 +1,27 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <h1><%= r.title %></h1>
+  <div class="btn-row">
+    <form class="inline" method="get"><input name="q" value="<%= q %>" placeholder="Search…" aria-label="Search"><button class="btn secondary" type="submit">Search</button></form>
+    <a class="btn" href="/<%= r.key %>/new">+ New <%= r.singular.toLowerCase() %></a>
+  </div>
+</div>
+<%- include('../partials/flash') %>
+<div class="card table-wrap" style="padding:0">
+  <table>
+    <thead><tr><% cols.forEach(function (c) { %><th class="<%= c.type === 'money' || c.type === 'percent' ? 'num' : '' %>"><%= c.label %></th><% }) %><th></th></tr></thead>
+    <tbody>
+      <% if (!table.length) { %><tr><td colspan="<%= cols.length + 1 %>" class="muted">No records<%= q ? ' match "' + q + '"' : '' %>.</td></tr><% } %>
+      <% table.forEach(function (row) { %>
+      <tr>
+        <% row.cells.forEach(function (cell, i) { const c = cols[i]; %>
+          <td class="<%= c.type === 'money' || c.type === 'percent' ? 'num' : '' %>"><% if (i === 0) { %><a href="/<%= r.key %>/<%= encodeURIComponent(row.id) %>"><%= cell %></a><% } else { %><%= cell %><% } %></td>
+        <% }) %>
+        <td class="actions"><a href="/<%= r.key %>/<%= encodeURIComponent(row.id) %>">Edit</a><% row.links.forEach(function (l) { %><a href="<%= l.href %>"><%= l.label %></a><% }) %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<p class="muted small"><%= table.length %> record(s)</p>
+<%- include('../partials/foot') %>

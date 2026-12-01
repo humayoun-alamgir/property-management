@@ -1,0 +1,32 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1>Journal / Expense Entry</h1><a class="btn secondary" href="/vouchers">All vouchers</a></div>
+<%- include('../partials/flash') %>
+<div class="alert warn small">Use this for expenses, payments to owners, utility bill payments, bank deposits, opening balances and any adjustment.
+Example — office rent paid in cash: <strong>Debit</strong> OFR (Office Rent), <strong>Credit</strong> CAS (Cash in Hand). Debits must equal credits.</div>
+<form method="post" action="/vouchers/new" class="card" data-journal>
+  <div class="form-grid">
+    <div class="field"><label for="date">Date *</label><input id="date" type="date" name="date" value="<%= values.date %>" required></div>
+    <div class="field"><label for="type">Voucher type</label><select id="type" name="type"><option value="JOURNAL">Journal voucher</option><option value="OPENING" <%= values.type === 'OPENING' ? 'selected' : '' %>>Opening balance</option></select></div>
+    <div class="field"><label for="tenant">Tenant (optional)</label><select id="tenant" name="tenant"><option value="">—</option><% tenants.forEach(function (t) { %><option value="<%= t.id %>" <%= String(t.id) === values.tenant ? 'selected' : '' %>><%= t.name %> (<%= t.code %>)</option><% }) %></select><span class="help">Needed for tenant-linked accounts (AR, ADVR, SECR).</span></div>
+    <div class="field"><label for="ref">Reference / cheque no</label><input id="ref" name="reference" value="<%= values.reference %>"></div>
+    <div class="field wide"><label for="nar">Narration *</label><input id="nar" name="narration" value="<%= values.narration %>" required></div>
+  </div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th style="min-width:240px">Account</th><th>Line description</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+    <tbody>
+      <% values.lines.forEach(function (l) { %>
+      <tr>
+        <td><select name="account" aria-label="Account"><option value="">—</option><% accounts.forEach(function (a) { %><option value="<%= a.code %>" <%= a.code === l.account ? 'selected' : '' %>><%= a.code %> — <%= a.name %></option><% }) %></select></td>
+        <td><input name="description" value="<%= l.description %>" aria-label="Description"></td>
+        <td><input class="money" name="dr" value="<%= l.dr %>" inputmode="decimal" aria-label="Debit"></td>
+        <td><input class="money" name="cr" value="<%= l.cr %>" inputmode="decimal" aria-label="Credit"></td>
+      </tr>
+      <% }) %>
+    </tbody>
+    <tfoot><tr><td><button type="button" class="btn secondary small" data-add-line>+ Add line</button></td><td class="right"><span data-out="diff" class="badge"></span></td><td class="num" data-out="dr">0.00</td><td class="num" data-out="cr">0.00</td></tr></tfoot>
+  </table>
+  </div>
+  <div class="btn-row" style="margin-top:12px"><button class="btn" type="submit">Post voucher</button></div>
+</form>
+<%- include('../partials/foot') %>

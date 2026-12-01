@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div><h1>Dashboard</h1><div class="muted"><%= dateLabel(today) %> · billing month <%= monthLabel(month) %></div></div>
+  <div class="btn-row">
+    <% if (can('bill_entry')) { %><a class="btn" href="/bills/new">+ New bill</a><% } %>
+    <% if (can('collection')) { %><a class="btn" href="/collections/new">+ Collection</a><% } %>
+    <% if (can('journal')) { %><a class="btn secondary" href="/vouchers/new">+ Journal / expense</a><% } %>
+  </div>
+</div>
+<div class="stats">
+  <div class="stat"><div class="label">Total receivable</div><div class="value"><%= money(stats.receivable) %></div></div>
+  <div class="stat"><div class="label">Billed <%= monthLabel(month) %></div><div class="value"><%= money(stats.billedThisMonth) %></div><div class="small muted"><%= stats.billsThisMonth %> of <%= stats.tenants %> tenants · <a href="/reports/billing-status?month=<%= month %>">check</a></div></div>
+  <div class="stat"><div class="label">Collected this month</div><div class="value"><%= money(stats.collectedThisMonth) %></div><div class="small muted">Today: <%= money(stats.collectedToday) %></div></div>
+  <div class="stat"><div class="label">Cash in hand / Bank</div><div class="value"><%= money(stats.cash) %></div><div class="small muted">Bank: <%= money(stats.bank) %></div></div>
+  <div class="stat"><div class="label">Active tenants</div><div class="value"><%= stats.tenants %></div><div class="small muted"><%= stats.properties %> properties · <a href="/reports/vacant"><%= stats.vacant %> vacant</a></div></div>
+</div>
+<div class="grid">
+  <div class="card">
+    <h3 style="margin-top:0">Highest dues</h3>
+    <% if (!topDues.length) { %><p class="muted">No outstanding dues.</p><% } else { %>
+    <table><tbody>
+      <% topDues.forEach(function (d) { %><tr><td><a href="/reports/tenant-ledger?tenant=<%= d.id %>"><%= d.name %></a></td><td class="num"><%= money(d.due) %></td><td class="actions"><a href="/collections/new?tenant=<%= d.id %>">Collect</a></td></tr><% }) %>
+    </tbody></table><% } %>
+    <p class="small"><a href="/reports/receivables">Full receivable report →</a></p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Deeds expired / expiring in 60 days</h3>
+    <% if (!expiring.length) { %><p class="muted">Nothing due.</p><% } else { %>
+    <table><tbody>
+      <% expiring.forEach(function (t) { const d = daysBetween(today, t.end_date); %><tr><td><a href="/tenants/<%= t.id %>"><%= t.name %></a></td><td class="nowrap"><%= dateLabel(t.end_date) %></td><td><span class="badge <%= d < 0 ? 'void' : '' %>"><%= d < 0 ? 'Expired' : d + ' days' %></span></td></tr><% }) %>
+    </tbody></table><% } %>
+    <p class="small"><a href="/reports/deeds">Deed expiry report →</a></p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Recent vouchers</h3>
+    <% if (!recent.length) { %><p class="muted">No transactions yet.</p><% } else { %>
+    <table><tbody>
+      <% recent.forEach(function (v) { %><tr><td class="nowrap"><a href="/vouchers/<%= v.id %>"><%= v.voucher_no %></a></td><td><%= v.narration %></td><td class="num"><%= money(v.amount) %></td></tr><% }) %>
+    </tbody></table><% } %>
+  </div>
+</div>
+<%- include('partials/foot') %>

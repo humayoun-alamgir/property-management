@@ -1,0 +1,49 @@
+<%- include('../partials/head') %>
+<% if (locals.created) { %><div class="alert ok no-print" style="max-width:820px;margin:16px auto 0">Bill saved.</div><% } %>
+<% if (!invoices.length) { %><div class="doc"><p>No bills to print.</p></div><% } %>
+<% invoices.forEach(function (inv, idx) { const t = inv.tenant, s = inv.settings, v = inv.voucher; %>
+<div class="doc <%= idx < invoices.length - 1 ? 'page' : '' %>">
+<% for (let c = 0; c < copies; c++) { %>
+  <% if (c > 0) { %><div class="cut"></div><% } %>
+  <% if (copies > 1) { %><span class="copy-label"><%= c === 0 ? 'Tenant copy' : 'Office copy' %></span><% } %>
+  <div class="doc-head">
+    <div class="name"><%= t.bill_header_name || s.bill_header_name || s.business_name %></div>
+    <% if (t.bill_header_authorization || s.bill_header_authorization) { %><div class="small"><%= t.bill_header_authorization || s.bill_header_authorization %></div><% } %>
+    <div class="small"><%= s.business_note %></div>
+    <div class="small"><%= s.business_address %> <%= s.business_mobile ? '· ' + s.business_mobile : '' %></div>
+  </div>
+  <div class="doc-title">RENT &amp; UTILITY BILL — <%= monthLabel(v.billing_month).toUpperCase() %> <% if (v.void) { %><span class="badge void">VOID</span><% } %></div>
+  <div class="doc-meta">
+    <div>Bill no: <strong><%= v.voucher_no %></strong></div><div>Date: <strong><%= dateLabel(v.date) %></strong></div>
+    <div>Tenant: <strong><%= t.name %></strong> (<%= t.code %>)</div><div>Mobile: <%= t.mobile %></div>
+    <div>Property: <%= t.property_name || '' %></div><div>Address: <%= t.property_address || '' %></div>
+  </div>
+  <table>
+    <thead><tr><th>Particulars</th><th class="num">Prev. reading</th><th class="num">Curr. reading</th><th class="num">Units</th><th class="num">Rate</th><th class="num">Amount (Tk)</th></tr></thead>
+    <tbody>
+      <% inv.charges.forEach(function (e) { const metered = e.reading_curr !== null; %>
+      <tr>
+        <td><%= e.label %></td>
+        <td class="num"><%= metered ? num(e.reading_prev) : '' %></td>
+        <td class="num"><%= metered ? num(e.reading_curr) : '' %></td>
+        <td class="num"><%= metered ? num(e.reading_curr - e.reading_prev) : '' %></td>
+        <td class="num"><%= metered && e.unit_rate ? money(e.unit_rate) : '' %></td>
+        <td class="num"><%= money(e.cr) %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+    <tfoot>
+      <tr><td colspan="5">Total bill for the month</td><td class="num"><%= money(inv.total) %></td></tr>
+      <% if (inv.advanceAdjusted) { %><tr><td colspan="5">Less: adjusted from advance</td><td class="num">(<%= money(inv.advanceAdjusted) %>)</td></tr><% } %>
+      <tr><td colspan="5">Previous due</td><td class="num"><%= money(inv.previousDue) %></td></tr>
+      <tr><td colspan="5">Total payable</td><td class="num"><%= money(inv.totalPayable) %></td></tr>
+    </tfoot>
+  </table>
+  <div class="words">In words: <%= inv.words %></div>
+  <div class="small muted" style="margin-top:6px">Advance balance: <%= money(inv.advanceBalance) %> · Security deposit held: <%= money(inv.securityBalance) %></div>
+  <% if (s.bill_footer) { %><div class="small" style="margin-top:6px"><%= s.bill_footer %></div><% } %>
+  <div class="sign"><span>Tenant's signature</span><span>Authorized signature</span></div>
+<% } %>
+</div>
+<% }) %>
+<%- include('../partials/foot') %>

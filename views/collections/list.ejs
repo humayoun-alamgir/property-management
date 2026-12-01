@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <h1>Collections</h1>
+  <div class="btn-row">
+    <form class="inline" method="get"><input type="date" name="from" value="<%= from %>" aria-label="From"><input type="date" name="to" value="<%= to %>" aria-label="To"><button class="btn secondary">Show</button></form>
+    <a class="btn" href="/collections/new">+ New collection</a>
+  </div>
+</div>
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>Receipt</th><th>Date</th><th>Tenant</th><th>Method</th><th>Reference</th><th class="num">Amount</th><th></th></tr></thead>
+  <tbody>
+  <% if (!rows.length) { %><tr><td colspan="7" class="muted">No collections in this period.</td></tr><% } %>
+  <% let total = 0; rows.forEach(function (r) { if (!r.void) total += r.amount || 0; %>
+  <tr class="<%= r.void ? 'void' : '' %>">
+    <td><a href="/vouchers/<%= r.id %>"><%= r.voucher_no %></a> <% if (r.void) { %><span class="badge void">void</span><% } %></td>
+    <td class="nowrap"><%= dateLabel(r.date) %></td><td><%= r.name %></td><td><%= r.payment_method === 'BAN' ? 'Bank' : 'Cash' %></td><td><%= r.reference %></td>
+    <td class="num"><%= money(r.amount) %></td><td class="actions"><a href="/collections/<%= r.id %>/receipt">Receipt</a></td>
+  </tr>
+  <% }) %>
+  </tbody>
+  <tfoot><tr><td colspan="5">Total (excluding void)</td><td class="num"><%= money(total) %></td><td></td></tr></tfoot>
+</table>
+</div>
+<%- include('../partials/foot') %>

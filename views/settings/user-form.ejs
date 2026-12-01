@@ -1,0 +1,16 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1><%= title %></h1><a class="btn secondary" href="/users">← Users</a></div>
+<% if (error) { %><div class="alert error"><%= error %></div><% } %>
+<form method="post" action="<%= u && u.id ? '/users/' + u.id : '/users/new' %>" class="card" style="max-width:640px">
+  <div class="field"><label for="un">Username *</label><input id="un" name="username" value="<%= u ? u.username : '' %>" required></div>
+  <div class="field"><label for="pw">Password <%= u && u.id ? '(leave blank to keep current)' : '*' %></label><input id="pw" type="password" name="password" autocomplete="new-password" <%= u && u.id ? '' : 'required' %>></div>
+  <label class="check" style="padding-top:0"><input type="checkbox" name="is_admin" value="1" <%= u && u.is_admin ? 'checked' : '' %>> Administrator (all permissions)</label>
+  <label class="check"><input type="checkbox" name="active" value="1" <%= !u || u.active ? 'checked' : '' %>> Active</label>
+  <fieldset style="margin-top:16px"><legend>Permissions</legend>
+    <% Object.keys(PERMISSIONS).forEach(function (p) { %>
+      <label class="check" style="padding-top:0;margin-bottom:8px;font-weight:400"><input type="checkbox" name="permissions" value="<%= p %>" <%= u && u.perms.includes(p) ? 'checked' : '' %>> <%= PERMISSIONS[p] %></label>
+    <% }) %>
+  </fieldset>
+  <button class="btn" type="submit">Save</button>
+</form>
+<%- include('../partials/foot') %>

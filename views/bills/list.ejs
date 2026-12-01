@@ -1,0 +1,30 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <h1>Bills — <%= monthLabel(month) %></h1>
+  <div class="btn-row">
+    <form class="inline" method="get"><input type="month" name="month" value="<%= month %>" aria-label="Month"><button class="btn secondary">Show</button></form>
+    <a class="btn secondary" href="/bills/print?month=<%= month %>">Print all</a>
+    <a class="btn secondary" href="/reports/billing-status?month=<%= month %>">Not billed</a>
+    <a class="btn" href="/bills/new?month=<%= month %>">+ New bill</a>
+  </div>
+</div>
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>Bill no</th><th>Date</th><th>Tenant</th><th class="num">Bill total</th><th class="num">Adv. adjusted</th><th></th></tr></thead>
+  <tbody>
+  <% if (!rows.length) { %><tr><td colspan="6" class="muted">No bills for this month.</td></tr><% } %>
+  <% let total = 0; rows.forEach(function (r) { if (!r.void) total += r.total || 0; %>
+    <tr class="<%= r.void ? 'void' : '' %>">
+      <td><a href="/vouchers/<%= r.id %>"><%= r.voucher_no %></a> <% if (r.void) { %><span class="badge void">void</span><% } %></td>
+      <td class="nowrap"><%= dateLabel(r.date) %></td>
+      <td><%= r.name %> <span class="muted">(<%= r.code %>)</span></td>
+      <td class="num"><%= money(r.total) %></td>
+      <td class="num"><%= r.adjusted ? money(r.adjusted) : '' %></td>
+      <td class="actions"><a href="/bills/<%= r.id %>/print">Print</a></td>
+    </tr>
+  <% }) %>
+  </tbody>
+  <tfoot><tr><td colspan="3">Total (excluding void)</td><td class="num"><%= money(total) %></td><td colspan="2"></td></tr></tfoot>
+</table>
+</div>
+<%- include('../partials/foot') %>

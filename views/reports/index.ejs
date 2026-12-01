@@ -1,0 +1,11 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1>Reports</h1></div>
+<div class="grid">
+<% groups.forEach(function (g) { %>
+  <div class="card report-list">
+    <h3 style="margin-top:0"><%= g[0] %></h3>
+    <% g[1].forEach(function (r) { %><a href="/reports/<%= r.key %>"><strong><%= r.title %></strong><br><span class="small muted"><%= r.description %></span></a><% }) %>
+  </div>
+<% }) %>
+</div>
+<%- include('../partials/foot') %>

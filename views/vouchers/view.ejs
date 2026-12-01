@@ -1,0 +1,40 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div><h1><%= label %> <%= voucher.voucher_no %> <% if (voucher.void) { %><span class="badge void">VOID</span><% } %></h1>
+  <div class="muted"><%= dateLabel(voucher.date) %><%= voucher.billing_month ? ' · ' + monthLabel(voucher.billing_month) : '' %><%= tenant ? ' · ' : '' %><% if (tenant) { %><a href="/reports/tenant-ledger?tenant=<%= tenant.id %>"><%= tenant.name %></a><% } %></div></div>
+  <div class="btn-row">
+    <% if (voucher.type === 'BILL') { %><a class="btn secondary" href="/bills/<%= voucher.id %>/print">Print bill</a><% } %>
+    <% if (voucher.type === 'COLLECTION') { %><a class="btn secondary" href="/collections/<%= voucher.id %>/receipt">Print receipt</a><% } %>
+    <button type="button" class="btn secondary" data-print>Print</button>
+  </div>
+</div>
+<%- include('../partials/flash') %>
+<% if (voucher.void) { %><div class="alert error">Voided on <%= voucher.voided_at %> — reason: <%= voucher.void_reason %>. It is excluded from all balances and reports.</div><% } %>
+<div class="card">
+  <p><strong>Narration:</strong> <%= voucher.narration %><%= voucher.reference ? ' · Ref: ' + voucher.reference : '' %></p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Account</th><th>Description</th><th>Month</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+    <tbody>
+    <% let dr = 0, cr = 0; entries.forEach(function (e) { dr += e.dr; cr += e.cr; %>
+      <tr>
+        <td><%= e.line_no %></td>
+        <td class="nowrap"><a href="/reports/account-ledger?account=<%= encodeURIComponent(e.account_code) %>&to=<%= voucher.date %>"><%= e.account_code %></a> <span class="muted small"><%= names.get(e.account_code.toUpperCase()) || '' %></span></td>
+        <td><%= e.description %><% if (e.reading_curr !== null) { %> <span class="muted small">(reading <%= e.reading_prev %> → <%= e.reading_curr %><%= e.unit_rate ? ' @ ' + money(e.unit_rate) : '' %>)</span><% } %></td>
+        <td class="nowrap"><%= monthLabel(e.billing_month) %></td>
+        <td class="num"><%= e.dr ? money(e.dr) : '' %></td><td class="num"><%= e.cr ? money(e.cr) : '' %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+    <tfoot><tr><td colspan="4">Total</td><td class="num"><%= money(dr) %></td><td class="num"><%= money(cr) %></td></tr></tfoot>
+  </table>
+  </div>
+  <p class="small muted">Entered by <%= creator || '—' %> on <%= voucher.created_at %></p>
+</div>
+<% if (canVoid) { %>
+<form method="post" action="/vouchers/<%= voucher.id %>/void" class="card inline no-print" data-confirm="Void this voucher? It will be removed from all balances.">
+  <div class="field" style="flex:1;min-width:240px"><label for="reason">Void this voucher — reason *</label><input id="reason" name="reason" required placeholder="e.g. wrong meter reading, will re-enter"></div>
+  <div class="field"><button class="btn danger" type="submit">Void voucher</button></div>
+</form>
+<% } %>
+<%- include('../partials/foot') %>

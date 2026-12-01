@@ -1,0 +1,15 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1>Users &amp; Permissions</h1><a class="btn" href="/users/new">+ New user</a></div>
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>Username</th><th>Role</th><th>Permissions</th><th>Status</th></tr></thead>
+  <tbody>
+  <% users.forEach(function (u) { %>
+    <tr><td><a href="/users/<%= u.id %>"><%= u.username %></a></td><td><%= u.is_admin ? 'Administrator' : 'User' %></td>
+    <td class="small"><%= u.is_admin ? 'All' : u.perms.map(function (p) { return PERMISSIONS[p]; }).join(', ') %></td>
+    <td><%= u.active ? 'Active' : 'Disabled' %></td></tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/foot') %>

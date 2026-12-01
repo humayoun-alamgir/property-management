@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title><%= title %> · <%= business %></title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<% const layoutName = locals.layout || 'app'; %>
+<% if (layoutName === 'app' && locals.user) { %>
+<header class="topbar">
+  <a class="brand" href="/"><%= business %></a>
+  <nav>
+    <a href="/" class="<%= path === '/' ? 'active' : '' %>">Dashboard</a>
+    <details>
+      <summary>Entry ▾</summary>
+      <div class="menu">
+        <% if (can('bill_entry')) { %><a href="/bills/new">New bill</a><a href="/bills">Bills by month</a><% } %>
+        <% if (can('collection')) { %><a href="/collections/new">New collection</a><a href="/collections">Collections</a><% } %>
+        <% if (can('journal')) { %><hr><a href="/vouchers/new">Journal / expense entry</a><% } %>
+        <% if (can('reports')) { %><a href="/vouchers">All vouchers</a><% } %>
+      </div>
+    </details>
+    <details>
+      <summary>Profiles ▾</summary>
+      <div class="menu">
+        <% if (can('tenants')) { %><a href="/tenants">Tenants</a><a href="/properties">Properties</a><% } %>
+        <% if (can('masters')) { %><a href="/owners">Property owners</a><a href="/locations">Locations &amp; rates</a><% } %>
+        <% if (can('employees')) { %><a href="/employees">Employees</a><% } %>
+      </div>
+    </details>
+    <% if (can('reports')) { %><a href="/reports" class="<%= path.startsWith('/reports') ? 'active' : '' %>">Reports</a><% } %>
+    <details>
+      <summary>Setup ▾</summary>
+      <div class="menu">
+        <% if (can('masters')) { %><a href="/accounts">Chart of accounts</a><a href="/gas-categories">Gas bill rates</a><% } %>
+        <% if (can('settings')) { %><a href="/settings">Business profile</a><a href="/settings/backup">Download backup</a><% } %>
+        <% if (user.isAdmin) { %><a href="/users">Users &amp; permissions</a><% } %>
+      </div>
+    </details>
+  </nav>
+  <details class="user">
+    <summary>👤 <%= user.username %> ▾</summary>
+    <div class="menu">
+      <a href="/account/password">Change password</a>
+      <hr>
+      <form method="post" action="/logout"><button type="submit">Sign out</button></form>
+    </div>
+  </details>
+</header>
+<main>
+<% } else if (layoutName === 'print') { %>
+<div class="print-toolbar no-print">
+  <button type="button" class="btn" data-print>🖨 Print</button>
+  <a class="btn secondary" href="/" data-back>← Back</a>
+  <a class="btn secondary" href="/">Dashboard</a>
+</div>
+<% } %>

@@ -1,0 +1,78 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <h1>Bill Entry</h1>
+  <a class="btn secondary" href="/bills">Bills by month</a>
+</div>
+<%- include('../partials/flash') %>
+<form method="get" action="/bills/new" class="card inline">
+  <div class="field" style="min-width:280px;flex:1"><label for="t">Tenant</label>
+    <select id="t" name="tenant" required data-autosubmit>
+      <option value="">— choose tenant —</option>
+      <% tenants.forEach(function (t) { %><option value="<%= t.id %>" <%= t.id === tenantId ? 'selected' : '' %>><%= t.name %> (<%= t.code %><%= t.property ? ' · ' + t.property : '' %>)</option><% }) %>
+    </select>
+  </div>
+  <div class="field"><label for="m">Billing month</label><input id="m" type="month" name="month" value="<%= month %>" required></div>
+  <div class="field"><label for="d">Bill date</label><input id="d" type="date" name="date" value="<%= date %>" required></div>
+  <div class="field"><button class="btn secondary" type="submit">Load</button></div>
+</form>
+
+<% if (draft) { const t = draft.tenant; %>
+<% if (draft.existingBillId) { %>
+  <div class="alert warn"><%= t.name %> already has a bill for <%= monthLabel(draft.month) %>. <a href="/bills/<%= draft.existingBillId %>/print">View it</a> — to change it, void that bill first, then enter it again.</div>
+<% } %>
+<form method="post" action="/bills/new" class="card" data-bill data-previous-due="<%= (draft.previousDue / 100).toFixed(2) %>">
+  <input type="hidden" name="tenant" value="<%= t.id %>">
+  <input type="hidden" name="month" value="<%= draft.month %>">
+  <input type="hidden" name="date" value="<%= draft.date %>">
+  <div class="doc-meta">
+    <div><strong><%= t.name %></strong> (<%= t.code %>) · <%= t.billing_type %></div>
+    <div>Bill for <strong><%= monthLabel(draft.month) %></strong> dated <%= dateLabel(draft.date) %></div>
+    <div class="muted"><%= t.property_name || 'No property' %><%= t.location_name ? ' · ' + t.location_name : '' %><%= t.owner_name ? ' · Owner: ' + t.owner_name : '' %></div>
+    <div class="muted">Previous due: <strong><%= money(draft.previousDue) %></strong> · Advance held: <strong><%= money(draft.advBalance) %></strong></div>
+  </div>
+  <table class="bill-table">
+    <thead><tr><th>Item</th><th class="num">Previous</th><th class="num">Current</th><th class="num">Units</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Monthly rent</td><td colspan="4"></td><td class="num"><input class="money" name="rent" value="<%= moneyInput(draft.rent) %>" inputmode="decimal"></td></tr>
+      <tr><td>Service charge</td><td colspan="4"></td><td class="num"><input class="money" name="service" value="<%= moneyInput(draft.service) %>" inputmode="decimal"></td></tr>
+      <tr><td>Gas bill</td><td colspan="4"></td><td class="num"><input class="money" name="gas" value="<%= moneyInput(draft.gas) %>" inputmode="decimal"></td></tr>
+      <% draft.elec.forEach(function (m) { %>
+      <tr>
+        <td>Electricity<%= draft.elec.length > 1 ? ' — meter ' + m.meter : '' %></td>
+        <td class="num"><input class="num" name="elec_prev_<%= m.meter %>" value="<%= m.prev %>" inputmode="numeric"></td>
+        <td class="num"><input class="num" name="elec_curr_<%= m.meter %>" value="<%= m.curr %>" inputmode="numeric" autofocus></td>
+        <td class="num" data-out="elec_units_<%= m.meter %>">0</td>
+        <td class="num"><input class="money" name="elec_rate_<%= m.meter %>" value="<%= moneyInput(m.rate) %>" inputmode="decimal"></td>
+        <td class="num" data-out="elec_amount_<%= m.meter %>">0.00</td>
+      </tr>
+      <% }) %>
+      <tr>
+        <td>Water (metered)</td>
+        <td class="num"><input class="num" name="water_prev" value="<%= draft.water.prev %>" inputmode="numeric"></td>
+        <td class="num"><input class="num" name="water_curr" value="<%= draft.water.curr %>" inputmode="numeric"></td>
+        <td class="num" data-out="water_units">0</td>
+        <td class="num"><input class="money" name="water_rate" value="<%= moneyInput(draft.water.rate) %>" inputmode="decimal"></td>
+        <td class="num" data-out="water_amount">0.00</td>
+      </tr>
+      <tr><td>Water / sewerage fixed</td><td colspan="4" class="muted small">added to the water line</td><td class="num"><input class="money" name="sewerage" value="<%= moneyInput(draft.water.sewerage) %>" inputmode="decimal"></td></tr>
+      <% for (let i = 0; i < 3; i++) { const x = draft.extras[i] || { account: '', amount: 0, description: '' }; %>
+      <tr>
+        <td><select name="extra_account" aria-label="Other charge account"><option value="">Other charge…</option><% accounts.forEach(function (a) { %><option value="<%= a.code %>" <%= a.code === x.account ? 'selected' : '' %>><%= a.name %></option><% }) %></select></td>
+        <td colspan="4"><input name="extra_desc" value="<%= x.description %>" placeholder="Description (optional)"></td>
+        <td class="num"><input class="money" name="extra_amount" value="<%= moneyInput(x.amount, true) %>" inputmode="decimal"></td>
+      </tr>
+      <% } %>
+      <tr><td>VAT</td><td colspan="4"></td><td class="num"><input class="money" name="vat" value="<%= moneyInput(draft.vat, true) %>" inputmode="decimal"></td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td colspan="5">Total bill</td><td class="num bill-total" data-out="total">0.00</td></tr>
+      <tr><td colspan="5">Less: adjusted from advance <span class="muted small">(balance <%= money(draft.advBalance) %>)</span></td><td class="num"><input class="money" name="adv_adjust" value="<%= moneyInput(draft.advAdjust, true) %>" inputmode="decimal"></td></tr>
+      <tr><td colspan="5">Net bill for the month</td><td class="num" data-out="net">0.00</td></tr>
+      <tr><td colspan="5">Total payable incl. previous due</td><td class="num bill-total" data-out="payable">0.00</td></tr>
+    </tfoot>
+  </table>
+  <div class="field" style="margin-top:12px"><label for="n">Narration (optional)</label><input id="n" name="narration" value="<%= draft.narration %>"></div>
+  <div class="btn-row"><button class="btn" type="submit" <%= draft.existingBillId ? 'disabled' : '' %>>Save bill &amp; print</button></div>
+</form>
+<% } %>
+<%- include('../partials/foot') %>

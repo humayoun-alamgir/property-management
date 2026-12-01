@@ -1,0 +1,28 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <h1>Vouchers</h1>
+  <% if (can('journal')) { %><a class="btn" href="/vouchers/new">+ Journal / expense entry</a><% } %>
+</div>
+<form class="card inline" method="get">
+  <div class="field"><label for="from">From</label><input id="from" type="date" name="from" value="<%= from %>"></div>
+  <div class="field"><label for="to">To</label><input id="to" type="date" name="to" value="<%= to %>"></div>
+  <div class="field"><label for="type">Type</label><select id="type" name="type"><option value="">All</option><% types.forEach(function (t) { %><option value="<%= t %>" <%= t === type ? 'selected' : '' %>><%= labels[t] %></option><% }) %></select></div>
+  <div class="field" style="flex:1;min-width:200px"><label for="q">Search</label><input id="q" name="q" value="<%= q %>" placeholder="Voucher no, tenant, narration, reference"></div>
+  <div class="field"><button class="btn secondary">Filter</button></div>
+</form>
+<div class="card table-wrap" style="padding:0">
+<table>
+  <thead><tr><th>Voucher</th><th>Type</th><th>Date</th><th>Tenant</th><th>Narration</th><th class="num">Amount</th></tr></thead>
+  <tbody>
+  <% if (!rows.length) { %><tr><td colspan="6" class="muted">No vouchers found.</td></tr><% } %>
+  <% rows.forEach(function (r) { %>
+  <tr class="<%= r.void ? 'void' : '' %>">
+    <td class="nowrap"><a href="/vouchers/<%= r.id %>"><%= r.voucher_no %></a> <% if (r.void) { %><span class="badge void">void</span><% } %></td>
+    <td><%= labels[r.type] %></td><td class="nowrap"><%= dateLabel(r.date) %></td><td><%= r.tenant || '' %></td>
+    <td><%= r.narration %><%= r.billing_month ? ' (' + monthLabel(r.billing_month) + ')' : '' %></td><td class="num"><%= money(r.amount) %></td>
+  </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('../partials/foot') %>

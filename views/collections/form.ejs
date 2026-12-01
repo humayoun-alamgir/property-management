@@ -1,0 +1,45 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1>Collection Entry</h1><a class="btn secondary" href="/collections">Collections</a></div>
+<%- include('../partials/flash') %>
+<form method="get" action="/collections/new" class="card inline">
+  <div class="field" style="min-width:300px;flex:1"><label for="t">Tenant</label>
+    <select id="t" name="tenant" required data-autosubmit>
+      <option value="">— choose tenant —</option>
+      <% tenants.forEach(function (x) { %><option value="<%= x.id %>" <%= tenant && x.id === tenant.id ? 'selected' : '' %>><%= x.name %> (<%= x.code %><%= x.property ? ' · ' + x.property : '' %>)</option><% }) %>
+    </select>
+  </div>
+  <div class="field"><button class="btn secondary" type="submit">Load</button></div>
+</form>
+<% if (tenant) { %>
+<div class="grid">
+  <div class="card">
+    <h3 style="margin-top:0">Outstanding — <%= tenant.name %></h3>
+    <table>
+      <thead><tr><th>Billing month</th><th class="num">Due</th></tr></thead>
+      <tbody>
+        <% if (!dues.length) { %><tr><td colspan="2" class="muted">No dues.</td></tr><% } %>
+        <% dues.forEach(function (d) { %><tr><td><%= d.billing_month ? monthLabel(d.billing_month) : 'Opening / other' %></td><td class="num"><%= money(d.balance) %></td></tr><% }) %>
+      </tbody>
+      <tfoot><tr><td>Total due</td><td class="num"><%= money(totalDue) %></td></tr></tfoot>
+    </table>
+    <p class="small muted">Advance held: <%= money(advance) %> · Security held: <%= money(security) %></p>
+    <p class="small"><a href="/reports/tenant-ledger?tenant=<%= tenant.id %>">Open ledger →</a></p>
+  </div>
+  <form method="post" action="/collections/new" class="card">
+    <input type="hidden" name="tenant" value="<%= tenant.id %>">
+    <div class="form-grid">
+      <div class="field"><label for="date">Date *</label><input id="date" type="date" name="date" value="<%= values.date || '' %>" required></div>
+      <div class="field"><label for="method">Received in *</label>
+        <select id="method" name="method"><option value="CAS" <%= values.method !== 'BAN' ? 'selected' : '' %>>Cash</option><option value="BAN" <%= values.method === 'BAN' ? 'selected' : '' %>>Bank / cheque / mobile banking</option></select>
+      </div>
+      <div class="field"><label for="ref">Cheque / transaction ref</label><input id="ref" name="reference" value="<%= values.reference || '' %>"></div>
+      <div class="field"><label for="dues">Amount against dues</label><input id="dues" class="money" name="against_dues" value="<%= values.against_dues || '' %>" inputmode="decimal" autofocus><span class="help">Applied oldest month first; any excess is kept as advance.</span></div>
+      <div class="field"><label for="adv">Advance received</label><input id="adv" class="money" name="advance" value="<%= values.advance || '' %>" inputmode="decimal"></div>
+      <div class="field"><label for="sec">Security deposit received</label><input id="sec" class="money" name="security" value="<%= values.security || '' %>" inputmode="decimal"></div>
+      <div class="field wide"><label for="nar">Narration</label><input id="nar" name="narration" value="<%= values.narration || '' %>"></div>
+    </div>
+    <button class="btn" type="submit">Save &amp; print receipt</button>
+  </form>
+</div>
+<% } %>
+<%- include('../partials/foot') %>

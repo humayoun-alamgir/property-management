@@ -1,0 +1,9 @@
+<%- include('partials/head') %>
+<% if (!locals.user) { %><main><% } %>
+<div class="card">
+  <h1><%= title %></h1>
+  <p><%= message %></p>
+  <p><a class="btn secondary" href="/" data-back>← Go back</a> <a class="btn" href="/">Dashboard</a></p>
+</div>
+<% if (!locals.user) { %></main><% } %>
+<%- include('partials/foot') %>

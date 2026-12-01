@@ -1,0 +1,23 @@
+<%- include('../partials/head') %>
+<div class="page-head"><h1>Business Profile</h1><a class="btn secondary" href="/settings/backup">⬇ Download database backup</a></div>
+<% if (saved) { %><div class="alert ok">Saved.</div><% } %>
+<form method="post" action="/settings" class="card">
+  <div class="form-grid">
+  <% Object.keys(keys).forEach(function (k) { %>
+    <div class="field <%= k === 'business_address' || k === 'bill_footer' ? 'wide' : '' %>">
+      <label for="s_<%= k %>"><%= keys[k] %></label>
+      <% if (k === 'vat_applicable') { %>
+        <select id="s_<%= k %>" name="<%= k %>"><option <%= settings[k] !== 'Yes' ? 'selected' : '' %>>No</option><option <%= settings[k] === 'Yes' ? 'selected' : '' %>>Yes</option></select>
+      <% } else { %>
+        <input id="s_<%= k %>" name="<%= k %>" value="<%= settings[k] %>">
+      <% } %>
+    </div>
+  <% }) %>
+  </div>
+  <button class="btn" type="submit">Save</button>
+</form>
+<div class="card small muted">
+  The whole database is a single file. Back it up regularly with the button above (or copy <code>data/property.db</code> while the app is stopped).
+  To restore: stop the app, replace <code>data/property.db</code> with the backup file, start the app.
+</div>
+<%- include('../partials/foot') %>

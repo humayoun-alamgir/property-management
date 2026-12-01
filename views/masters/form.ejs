@@ -1,0 +1,43 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <h1><%= title %></h1>
+  <a class="btn secondary" href="/<%= r.key %>">← <%= r.title %></a>
+</div>
+<% if (errors._form) { %><div class="alert error"><%= errors._form %></div><% } else if (Object.keys(errors).length) { %><div class="alert error">Please correct the highlighted fields.</div><% } %>
+<% const action = row ? '/' + r.key + '/' + encodeURIComponent(String(row[r.pk])) : '/' + r.key + '/new'; %>
+<form method="post" action="<%= action %>" class="card">
+  <div class="form-grid">
+  <% fields.forEach(function (f) { const v = input[f.name] || ''; const locked = f.immutable && row; %>
+    <% if (f.section) { %><h3 class="wide"><%= f.section %></h3><% } %>
+    <% if (f.type === 'checkbox') { %>
+      <label class="check"><input type="checkbox" name="<%= f.name %>" value="1" <%= v && v !== '0' ? 'checked' : '' %>> <%= f.label %></label>
+    <% } else { %>
+    <div class="field <%= f.type === 'textarea' ? 'wide' : '' %>">
+      <label for="f_<%= f.name %>"><%= f.label %><%= f.required ? ' *' : '' %></label>
+      <% if (f.type === 'textarea') { %>
+        <textarea id="f_<%= f.name %>" name="<%= f.name %>"><%= v %></textarea>
+      <% } else if (f.type === 'select') { %>
+        <select id="f_<%= f.name %>" name="<%= f.name %>" <%= f.required ? 'required' : '' %>>
+          <% if (!f.required) { %><option value="">—</option><% } %>
+          <% f.optionList.forEach(function (o) { %><option value="<%= o.value %>" <%= o.value === v ? 'selected' : '' %>><%= o.label %></option><% }) %>
+        </select>
+      <% } else { %>
+        <input id="f_<%= f.name %>" name="<%= f.name %>" value="<%= v %>"
+          type="<%= f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : 'text' %>"
+          <%- f.type === 'money' || f.type === 'percent' || f.type === 'int' ? 'class="money" inputmode="decimal"' : '' %>
+          <%= f.required ? 'required' : '' %> <%= locked ? 'readonly' : '' %>>
+      <% } %>
+      <% if (errors[f.name]) { %><span class="err"><%= errors[f.name] %></span><% } else if (f.help) { %><span class="help"><%= f.help %></span><% } %>
+    </div>
+    <% } %>
+  <% }) %>
+  </div>
+  <div class="btn-row"><button class="btn" type="submit">Save</button><a class="btn secondary" href="/<%= r.key %>">Cancel</a></div>
+</form>
+<% if (row) { %>
+<form method="post" action="<%= action %>/delete" data-confirm="Delete this <%= r.singular.toLowerCase() %>? This cannot be undone." class="no-print">
+  <button class="btn danger small" type="submit">Delete <%= r.singular.toLowerCase() %></button>
+  <span class="muted small">Records used by vouchers or other records cannot be deleted — mark them inactive instead.</span>
+</form>
+<% } %>
+<%- include('../partials/foot') %>

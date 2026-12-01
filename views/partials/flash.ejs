@@ -1,0 +1,4 @@
+<% if (locals.error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<% if (query.saved === '1') { %><div class="alert ok">Saved.</div><% } %>
+<% if (query.deleted === '1') { %><div class="alert ok">Deleted.</div><% } %>
+<% if (query.created === '1' || locals.created) { %><div class="alert ok no-print">Saved successfully.</div><% } %>

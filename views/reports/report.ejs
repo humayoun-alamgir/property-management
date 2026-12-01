@@ -1,0 +1,57 @@
+<%- include('../partials/head') %>
+<% function cell(c, kind) {
+     if (c === null || c === undefined || c === '') return '';
+     if (typeof c === 'object') return c;
+     if (kind === 'money') return money(Number(c));
+     if (kind === 'num') return num(Number(c));
+     return String(c);
+   } %>
+<div class="page-head">
+  <div><h1><%= report.title %></h1><% if (report.subtitle) { %><div class="muted"><%= report.subtitle %></div><% } %></div>
+  <div class="btn-row no-print"><a class="btn secondary" href="/reports">All reports</a><button type="button" class="btn secondary" data-print>🖨 Print</button></div>
+</div>
+<% if (report.filters.length) { %>
+<form class="card inline no-print" method="get">
+  <% report.filters.forEach(function (f) { const v = report.values[f.name] || ''; %>
+  <div class="field" style="<%= f.kind === 'tenant' || f.kind === 'account' ? 'min-width:280px;flex:1' : '' %>">
+    <label for="f_<%= f.name %>"><%= f.label %></label>
+    <% if (f.options) { %>
+      <select id="f_<%= f.name %>" name="<%= f.name %>" <%= f.kind === 'tenant' || f.kind === 'account' ? 'data-autosubmit' : '' %>>
+        <% if (f.kind === 'tenant' || f.kind === 'account') { %><option value="">— choose —</option><% } %>
+        <% f.options.forEach(function (o) { %><option value="<%= o.value %>" <%= o.value === v ? 'selected' : '' %>><%= o.label %></option><% }) %>
+      </select>
+    <% } else if (f.kind === 'month') { %>
+      <input id="f_<%= f.name %>" type="month" name="<%= f.name %>" value="<%= v %>">
+    <% } else { %>
+      <input id="f_<%= f.name %>" type="date" name="<%= f.name %>" value="<%= v %>">
+    <% } %>
+  </div>
+  <% }) %>
+  <div class="field"><button class="btn" type="submit">Show</button></div>
+</form>
+<% } %>
+<% if (report.ready === false) { %><div class="card muted">Choose the options above to run this report.</div><% } %>
+<% if (report.note) { %><div class="alert warn small"><%= report.note %></div><% } %>
+<% report.sections.forEach(function (s) { %>
+  <% if (s.heading) { %><h2><%= s.heading %></h2><% } %>
+  <div class="card table-wrap" style="padding:0">
+  <table>
+    <% if (s.rows.length || !s.totals) { %>
+    <thead><tr><% s.cols.forEach(function (c) { %><th class="<%= c.kind === 'money' || c.kind === 'num' ? 'num' : '' %>"><%= c.label %></th><% }) %></tr></thead>
+    <% } %>
+    <tbody>
+      <% if (!s.rows.length && s.empty) { %><tr><td colspan="<%= s.cols.length %>" class="muted"><%= s.empty %></td></tr><% } %>
+      <% s.rows.forEach(function (row) { %>
+      <tr><% row.forEach(function (c, i) { const kind = (s.cols[i] || {}).kind; const v = cell(c, kind); %>
+        <td class="<%= kind === 'money' || kind === 'num' ? 'num' : '' %>"><% if (typeof v === 'object') { %><a href="<%= v.href %>"><%= v.kind ? cell(v.text, v.kind) : v.text %></a><% } else { %><%= v %><% } %></td>
+      <% }) %></tr>
+      <% }) %>
+    </tbody>
+    <% if (s.totals) { %>
+    <tfoot><tr><% s.totals.forEach(function (c, i) { const kind = (s.cols[i] || {}).kind; const v = cell(c, kind); %><td class="<%= kind === 'money' || kind === 'num' ? 'num' : '' %>"><%= typeof v === 'object' ? v.text : v %></td><% }) %></tr></tfoot>
+    <% } %>
+  </table>
+  </div>
+<% }) %>
+<p class="small muted">Generated <%= dateLabel(todayIso()) %> by <%= user.username %> · <%= business %></p>
+<%- include('../partials/foot') %>
