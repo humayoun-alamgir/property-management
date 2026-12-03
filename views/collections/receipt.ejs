@@ -4,10 +4,13 @@
 <div class="doc">
 <% for (let c = 0; c < 2; c++) { %>
   <% if (c > 0) { %><div class="cut"></div><% } %>
-  <span class="copy-label"><%= c === 0 ? 'Tenant copy' : 'Office copy' %></span>
   <div class="doc-head">
+    <span class="copy-label"><%= c === 0 ? 'Tenant copy' : 'Office copy' %></span>
+    <img class="doc-logo" src="/static/logo.png?v=<%= assetV %>" alt="">
+    <div class="doc-head-text">
     <div class="name"><%= t.bill_header_name || s.bill_header_name || s.business_name %></div>
     <div class="small"><%= s.business_address %> <%= s.business_mobile ? '· ' + s.business_mobile : '' %></div>
+    </div>
   </div>
   <div class="doc-title">MONEY RECEIPT <% if (v.void) { %><span class="badge void">VOID</span><% } %></div>
   <div class="doc-meta">

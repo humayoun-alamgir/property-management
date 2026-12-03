@@ -1,7 +1,7 @@
 import cookieSession from "cookie-session";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { DATA_DIR, DB_PATH, getDb, ROOT } from "./db.ts";
 import { attachUser, hashPassword, requireLogin } from "./lib/auth.ts";
@@ -35,6 +35,11 @@ function ensureAdmin(): void {
   console.log(`\n  Created first user  →  username: admin   password: ${password}\n  Change it after signing in (top-right menu → Change password).\n`);
 }
 
+/** Changes whenever a static asset changes, so browsers never use a stale cached copy. */
+const ASSET_VERSION = Math.max(
+  ...["app.css", "app.js", "logo.png"].map((f) => Math.floor(statSync(join(ROOT, "public", f)).mtimeMs)),
+).toString(36);
+
 const app = express();
 app.set("view engine", "ejs");
 app.set("views", join(ROOT, "views"));
@@ -67,6 +72,7 @@ app.use(attachUser);
 app.use((req, res, next) => {
   Object.assign(res.locals, fmt, {
     path: req.path,
+    assetV: ASSET_VERSION,
     query: req.query,
     business: getSettings(getDb()).business_name || "Property Management",
   });

@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title><%= title %> · <%= business %></title>
-<link rel="stylesheet" href="/static/app.css">
-<script src="/static/app.js" defer></script>
+<link rel="icon" type="image/png" href="/static/logo.png?v=<%= assetV %>">
+<link rel="stylesheet" href="/static/app.css?v=<%= assetV %>">
+<script src="/static/app.js?v=<%= assetV %>" defer></script>
 </head>
 <body>
 <% const layoutName = locals.layout || 'app'; %>
 <% if (layoutName === 'app' && locals.user) { %>
 <header class="topbar">
-  <a class="brand" href="/"><%= business %></a>
+  <a class="brand" href="/" title="<%= business %>"><img src="/static/logo.png?v=<%= assetV %>" alt="<%= business %>"></a>
   <nav>
     <a href="/" class="<%= path === '/' ? 'active' : '' %>">Dashboard</a>
     <details>
@@ -52,6 +53,7 @@
   </details>
 </header>
 <main>
+<div class="print-brand"><img src="/static/logo.png?v=<%= assetV %>" alt=""><div><strong><%= business %></strong></div></div>
 <% } else if (layoutName === 'print') { %>
 <div class="print-toolbar no-print">
   <button type="button" class="btn" data-print>🖨 Print</button>
