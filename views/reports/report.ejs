@@ -7,11 +7,11 @@
      return String(c);
    } %>
 <div class="page-head">
-  <div><h1><%= report.title %></h1><% if (report.subtitle) { %><div class="muted"><%= report.subtitle %></div><% } %></div>
-  <div class="btn-row no-print"><a class="btn secondary" href="/reports">All reports</a><button type="button" class="btn secondary" data-print>🖨 Print</button></div>
+  <div><h1 class="title"><%- pageChip %><span><%= report.title %></span></h1></h1><% if (report.subtitle) { %><div class="muted"><%= report.subtitle %></div><% } %></div>
+  <div class="btn-row no-print"><a class="btn secondary" href="/reports">All reports</a><button type="button" class="btn secondary" data-print><%- icon('printer') %>Print</button></div>
 </div>
 <% if (report.filters.length) { %>
-<form class="card inline no-print" method="get">
+<form class="card inline filter-bar no-print" method="get">
   <% report.filters.forEach(function (f) { const v = report.values[f.name] || ''; %>
   <div class="field" style="<%= f.kind === 'tenant' || f.kind === 'account' ? 'min-width:280px;flex:1' : '' %>">
     <label for="f_<%= f.name %>"><%= f.label %></label>
@@ -27,20 +27,20 @@
     <% } %>
   </div>
   <% }) %>
-  <div class="field"><button class="btn" type="submit">Show</button></div>
+  <div class="field"><button class="btn" type="submit"><%- icon('filter') %>Show</button></div>
 </form>
 <% } %>
-<% if (report.ready === false) { %><div class="card muted">Choose the options above to run this report.</div><% } %>
-<% if (report.note) { %><div class="alert warn small"><%= report.note %></div><% } %>
+<% if (report.ready === false) { %><div class="card empty"><%- icon('filter', 'ico-xl') %><p>Choose the options above to run this report.</p></div><% } %>
+<% if (report.note) { %><div class="alert warn small"><%- icon('info') %><%= report.note %></div><% } %>
 <% report.sections.forEach(function (s) { %>
-  <% if (s.heading) { %><h2><%= s.heading %></h2><% } %>
+  <% if (s.heading) { %><h2 class="section-title"><%= s.heading %></h2><% } %>
   <div class="card table-wrap" style="padding:0">
   <table>
     <% if (s.rows.length || !s.totals) { %>
     <thead><tr><% s.cols.forEach(function (c) { %><th class="<%= c.kind === 'money' || c.kind === 'num' ? 'num' : '' %>"><%= c.label %></th><% }) %></tr></thead>
     <% } %>
     <tbody>
-      <% if (!s.rows.length && s.empty) { %><tr><td colspan="<%= s.cols.length %>" class="muted"><%= s.empty %></td></tr><% } %>
+      <% if (!s.rows.length && s.empty) { %><tr><td colspan="<%= s.cols.length %>" class="empty-cell"><%= s.empty %></td></tr><% } %>
       <% s.rows.forEach(function (row) { %>
       <tr><% row.forEach(function (c, i) { const kind = (s.cols[i] || {}).kind; const v = cell(c, kind); %>
         <td class="<%= kind === 'money' || kind === 'num' ? 'num' : '' %>"><% if (typeof v === 'object') { %><a href="<%= v.href %>"><%= v.kind ? cell(v.text, v.kind) : v.text %></a><% } else { %><%= v %><% } %></td>

@@ -1,7 +1,7 @@
 <%- include('../partials/head') %>
-<div class="page-head"><h1>Journal / Expense Entry</h1><a class="btn secondary" href="/vouchers">All vouchers</a></div>
+<div class="page-head"><h1 class="title"><%- pageChip %><span>Journal / Expense Entry</span></h1></h1><a class="btn secondary" href="/vouchers">All vouchers</a></div>
 <%- include('../partials/flash') %>
-<div class="alert warn small">Use this for expenses, payments to owners, utility bill payments, bank deposits, opening balances and any adjustment.
+<div class="alert warn small"><%- icon('info') %>Use this for expenses, payments to owners, utility bill payments, bank deposits, opening balances and any adjustment.
 Example — office rent paid in cash: <strong>Debit</strong> OFR (Office Rent), <strong>Credit</strong> CAS (Cash in Hand). Debits must equal credits.</div>
 <form method="post" action="/vouchers/new" class="card" data-journal>
   <div class="form-grid">
@@ -24,9 +24,9 @@ Example — office rent paid in cash: <strong>Debit</strong> OFR (Office Rent), 
       </tr>
       <% }) %>
     </tbody>
-    <tfoot><tr><td><button type="button" class="btn secondary small" data-add-line>+ Add line</button></td><td class="right"><span data-out="diff" class="badge"></span></td><td class="num" data-out="dr">0.00</td><td class="num" data-out="cr">0.00</td></tr></tfoot>
+    <tfoot><tr><td><button type="button" class="btn secondary small" data-add-line><%- icon('plus') %>Add line</button></td><td class="right"><span data-out="diff" class="badge"></span></td><td class="num" data-out="dr">0.00</td><td class="num" data-out="cr">0.00</td></tr></tfoot>
   </table>
   </div>
-  <div class="btn-row" style="margin-top:12px"><button class="btn" type="submit">Post voucher</button></div>
+  <div class="btn-row form-actions"><button class="btn" type="submit"><%- icon('check') %>Post voucher</button></div>
 </form>
 <%- include('../partials/foot') %>

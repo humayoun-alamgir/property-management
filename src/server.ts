@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { DATA_DIR, DB_PATH, getDb, ROOT } from "./db.ts";
 import { attachUser, hashPassword, requireLogin } from "./lib/auth.ts";
 import * as fmt from "./lib/format.ts";
+import { icon, pageChip } from "./lib/icons.ts";
 import { adminRouter } from "./routes/admin.ts";
 import { billsRouter } from "./routes/bills.ts";
 import { collectionsRouter } from "./routes/collections.ts";
@@ -36,9 +37,8 @@ function ensureAdmin(): void {
 }
 
 /** Changes whenever a static asset changes, so browsers never use a stale cached copy. */
-const ASSET_VERSION = Math.max(
-  ...["app.css", "app.js", "logo.png"].map((f) => Math.floor(statSync(join(ROOT, "public", f)).mtimeMs)),
-).toString(36);
+const assetVersion = (): string =>
+  Math.max(...["app.css", "app.js", "logo.png"].map((f) => Math.floor(statSync(join(ROOT, "public", f)).mtimeMs))).toString(36);
 
 const app = express();
 app.set("view engine", "ejs");
@@ -72,7 +72,9 @@ app.use(attachUser);
 app.use((req, res, next) => {
   Object.assign(res.locals, fmt, {
     path: req.path,
-    assetV: ASSET_VERSION,
+    assetV: assetVersion(),
+    icon,
+    pageChip: pageChip(req.path),
     query: req.query,
     business: getSettings(getDb()).business_name || "Property Management",
   });
@@ -126,7 +128,7 @@ app.get("/", requireLogin, (_req, res) => {
        FROM vouchers v WHERE v.void = 0 ORDER BY v.id DESC LIMIT 8`,
     )
     .all();
-  res.render("dashboard", { title: "Dashboard", stats, expiring, topDues, recent, month, today });
+  res.render("dashboard", { title: "Dashboard", stats, expiring, topDues, recent, month, today, hour: new Date().getHours() });
 });
 
 const protectedRoutes = express.Router();

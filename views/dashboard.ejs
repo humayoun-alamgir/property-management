@@ -1,42 +1,137 @@
 <%- include('partials/head') %>
-<div class="page-head">
-  <div><h1>Dashboard</h1><div class="muted"><%= dateLabel(today) %> · billing month <%= monthLabel(month) %></div></div>
-  <div class="btn-row">
-    <% if (can('bill_entry')) { %><a class="btn" href="/bills/new">+ New bill</a><% } %>
-    <% if (can('collection')) { %><a class="btn" href="/collections/new">+ Collection</a><% } %>
-    <% if (can('journal')) { %><a class="btn secondary" href="/vouchers/new">+ Journal / expense</a><% } %>
+<%
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const coverage = stats.tenants ? Math.min(100, Math.round((stats.billsThisMonth / stats.tenants) * 100)) : 0;
+  const typeIcon = { BILL: 'bill', COLLECTION: 'cash', JOURNAL: 'journal', OPENING: 'flag' };
+  const typeTone = { BILL: 'blue', COLLECTION: 'green', JOURNAL: 'amber', OPENING: 'navy' };
+%>
+<section class="hero">
+  <div>
+    <div class="hero-kicker"><%- icon('calendar') %> <%= dateLabel(today) %> · Billing month <%= monthLabel(month) %></div>
+    <h1><%= greeting %>, <%= user.username %></h1>
+    <p>Here is how <%= business %> is doing today.</p>
+  </div>
+  <div class="hero-actions">
+    <% if (can('bill_entry')) { %><a class="action-tile" href="/bills/new"><span class="ico-chip tone-blue"><%- icon('bill') %></span><span>New bill</span></a><% } %>
+    <% if (can('collection')) { %><a class="action-tile" href="/collections/new"><span class="ico-chip tone-green"><%- icon('cash') %></span><span>Collection</span></a><% } %>
+    <% if (can('journal')) { %><a class="action-tile" href="/vouchers/new"><span class="ico-chip tone-amber"><%- icon('journal') %></span><span>Journal / expense</span></a><% } %>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat">
+    <span class="ico-chip tone-navy"><%- icon('wallet') %></span>
+    <div class="stat-body">
+      <div class="label">Total receivable</div>
+      <div class="value"><%= money(stats.receivable) %></div>
+      <div class="small muted"><a href="/reports/receivables">Aging report</a></div>
+    </div>
+  </div>
+  <div class="stat">
+    <span class="ico-chip tone-blue"><%- icon('bill') %></span>
+    <div class="stat-body">
+      <div class="label">Billed this month</div>
+      <div class="value"><%= money(stats.billedThisMonth) %></div>
+      <div class="progress" title="<%= coverage %>% of tenants billed"><span style="width:<%= coverage %>%"></span></div>
+      <div class="small muted"><%= stats.billsThisMonth %> of <%= stats.tenants %> tenants billed · <a href="/reports/billing-status?month=<%= month %>">check</a></div>
+    </div>
+  </div>
+  <div class="stat">
+    <span class="ico-chip tone-green"><%- icon('cash') %></span>
+    <div class="stat-body">
+      <div class="label">Collected</div>
+      <div class="value"><%= money(stats.collectedThisMonth) %></div>
+      <div class="small muted">This month · today <%= money(stats.collectedToday) %></div>
+    </div>
+  </div>
+  <div class="stat">
+    <span class="ico-chip tone-cyan"><%- icon('bank') %></span>
+    <div class="stat-body">
+      <div class="label">Cash in hand</div>
+      <div class="value"><%= money(stats.cash) %></div>
+      <div class="small muted">Bank: <%= money(stats.bank) %></div>
+    </div>
+  </div>
+  <div class="stat">
+    <span class="ico-chip tone-amber"><%- icon('users') %></span>
+    <div class="stat-body">
+      <div class="label">Active tenants</div>
+      <div class="value"><%= stats.tenants %></div>
+      <div class="small muted"><%= stats.properties %> properties · <a href="/reports/vacant"><%= stats.vacant %> vacant</a></div>
+    </div>
   </div>
 </div>
-<div class="stats">
-  <div class="stat"><div class="label">Total receivable</div><div class="value"><%= money(stats.receivable) %></div></div>
-  <div class="stat"><div class="label">Billed <%= monthLabel(month) %></div><div class="value"><%= money(stats.billedThisMonth) %></div><div class="small muted"><%= stats.billsThisMonth %> of <%= stats.tenants %> tenants · <a href="/reports/billing-status?month=<%= month %>">check</a></div></div>
-  <div class="stat"><div class="label">Collected this month</div><div class="value"><%= money(stats.collectedThisMonth) %></div><div class="small muted">Today: <%= money(stats.collectedToday) %></div></div>
-  <div class="stat"><div class="label">Cash in hand / Bank</div><div class="value"><%= money(stats.cash) %></div><div class="small muted">Bank: <%= money(stats.bank) %></div></div>
-  <div class="stat"><div class="label">Active tenants</div><div class="value"><%= stats.tenants %></div><div class="small muted"><%= stats.properties %> properties · <a href="/reports/vacant"><%= stats.vacant %> vacant</a></div></div>
-</div>
+
 <div class="grid">
   <div class="card">
-    <h3 style="margin-top:0">Highest dues</h3>
-    <% if (!topDues.length) { %><p class="muted">No outstanding dues.</p><% } else { %>
-    <table><tbody>
-      <% topDues.forEach(function (d) { %><tr><td><a href="/reports/tenant-ledger?tenant=<%= d.id %>"><%= d.name %></a></td><td class="num"><%= money(d.due) %></td><td class="actions"><a href="/collections/new?tenant=<%= d.id %>">Collect</a></td></tr><% }) %>
-    </tbody></table><% } %>
-    <p class="small"><a href="/reports/receivables">Full receivable report →</a></p>
+    <div class="card-head"><span class="ico-chip sm tone-red"><%- icon('alert') %></span><h3>Highest dues</h3></div>
+    <% if (!topDues.length) { %>
+      <div class="empty"><%- icon('check', 'ico-xl') %><p>No outstanding dues.</p></div>
+    <% } else { %>
+    <ul class="list">
+      <% topDues.forEach(function (d) { %>
+      <li>
+        <span class="avatar"><%= d.name.trim().charAt(0).toUpperCase() %></span>
+        <a class="grow" href="/reports/tenant-ledger?tenant=<%= d.id %>"><%= d.name %></a>
+        <strong class="num"><%= money(d.due) %></strong>
+        <% if (can('collection')) { %><a class="btn small secondary" href="/collections/new?tenant=<%= d.id %>">Collect</a><% } %>
+      </li>
+      <% }) %>
+    </ul>
+    <% } %>
+    <a class="card-foot" href="/reports/receivables">Full receivable report <%- icon('arrow') %></a>
   </div>
+
   <div class="card">
-    <h3 style="margin-top:0">Deeds expired / expiring in 60 days</h3>
-    <% if (!expiring.length) { %><p class="muted">Nothing due.</p><% } else { %>
-    <table><tbody>
-      <% expiring.forEach(function (t) { const d = daysBetween(today, t.end_date); %><tr><td><a href="/tenants/<%= t.id %>"><%= t.name %></a></td><td class="nowrap"><%= dateLabel(t.end_date) %></td><td><span class="badge <%= d < 0 ? 'void' : '' %>"><%= d < 0 ? 'Expired' : d + ' days' %></span></td></tr><% }) %>
-    </tbody></table><% } %>
-    <p class="small"><a href="/reports/deeds">Deed expiry report →</a></p>
+    <div class="card-head"><span class="ico-chip sm tone-amber"><%- icon('calendar') %></span><h3>Deeds expiring in 60 days</h3></div>
+    <% if (!expiring.length) { %>
+      <div class="empty"><%- icon('check', 'ico-xl') %><p>No deeds expiring soon.</p></div>
+    <% } else { %>
+    <ul class="list">
+      <% expiring.forEach(function (t) { const d = daysBetween(today, t.end_date); %>
+      <li>
+        <span class="avatar"><%= t.name.trim().charAt(0).toUpperCase() %></span>
+        <span class="grow"><a href="/tenants/<%= t.id %>"><%= t.name %></a><br><span class="small muted"><%= dateLabel(t.end_date) %></span></span>
+        <span class="badge <%= d < 0 ? 'void' : d <= 15 ? 'warn' : '' %>"><%= d < 0 ? 'Expired' : d + ' days' %></span>
+      </li>
+      <% }) %>
+    </ul>
+    <% } %>
+    <a class="card-foot" href="/reports/deeds">Deed expiry report <%- icon('arrow') %></a>
   </div>
+
   <div class="card">
-    <h3 style="margin-top:0">Recent vouchers</h3>
-    <% if (!recent.length) { %><p class="muted">No transactions yet.</p><% } else { %>
-    <table><tbody>
-      <% recent.forEach(function (v) { %><tr><td class="nowrap"><a href="/vouchers/<%= v.id %>"><%= v.voucher_no %></a></td><td><%= v.narration %></td><td class="num"><%= money(v.amount) %></td></tr><% }) %>
-    </tbody></table><% } %>
+    <div class="card-head"><span class="ico-chip sm tone-blue"><%- icon('clock') %></span><h3>Recent vouchers</h3></div>
+    <% if (!recent.length) { %>
+      <div class="empty"><%- icon('receipt', 'ico-xl') %><p>No transactions yet.</p></div>
+    <% } else { %>
+    <ul class="list">
+      <% recent.forEach(function (v) { %>
+      <li>
+        <span class="ico-chip sm tone-<%= typeTone[v.type] || 'navy' %>"><%- icon(typeIcon[v.type] || 'receipt') %></span>
+        <span class="grow"><a href="/vouchers/<%= v.id %>"><%= v.voucher_no %></a><br><span class="small muted"><%= dateLabel(v.date) %> · <%= v.narration %></span></span>
+        <strong class="num"><%= money(v.amount) %></strong>
+      </li>
+      <% }) %>
+    </ul>
+    <% } %>
+    <% if (can('reports')) { %><a class="card-foot" href="/vouchers">All vouchers <%- icon('arrow') %></a><% } %>
   </div>
+</div>
+
+<h2 class="section-title">Shortcuts</h2>
+<div class="shortcuts">
+  <% if (can('tenants')) { %>
+    <a class="shortcut" href="/tenants"><span class="ico-chip tone-amber"><%- icon('users') %></span>Tenants</a>
+    <a class="shortcut" href="/properties"><span class="ico-chip tone-blue"><%- icon('building') %></span>Properties</a>
+  <% } %>
+  <% if (can('masters')) { %>
+    <a class="shortcut" href="/owners"><span class="ico-chip tone-navy"><%- icon('key') %></span>Owners</a>
+    <a class="shortcut" href="/locations"><span class="ico-chip tone-cyan"><%- icon('pin') %></span>Locations &amp; rates</a>
+  <% } %>
+  <% if (can('bill_entry')) { %><a class="shortcut" href="/bills"><span class="ico-chip tone-blue"><%- icon('printer') %></span>Print bills</a><% } %>
+  <% if (can('collection')) { %><a class="shortcut" href="/collections"><span class="ico-chip tone-green"><%- icon('receipt') %></span>Receipts</a><% } %>
+  <% if (can('reports')) { %><a class="shortcut" href="/reports"><span class="ico-chip tone-navy"><%- icon('chart') %></span>Reports</a><% } %>
+  <% if (can('settings')) { %><a class="shortcut" href="/settings/backup"><span class="ico-chip tone-red"><%- icon('download') %></span>Backup</a><% } %>
 </div>
 <%- include('partials/foot') %>

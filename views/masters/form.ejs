@@ -1,14 +1,14 @@
 <%- include('../partials/head') %>
 <div class="page-head">
-  <h1><%= title %></h1>
-  <a class="btn secondary" href="/<%= r.key %>">← <%= r.title %></a>
+  <h1 class="title"><%- pageChip %><span><%= title %></span></h1></h1>
+  <a class="btn secondary" href="/<%= r.key %>"><%- icon('back') %><%= r.title %></a>
 </div>
-<% if (errors._form) { %><div class="alert error"><%= errors._form %></div><% } else if (Object.keys(errors).length) { %><div class="alert error">Please correct the highlighted fields.</div><% } %>
+<% if (errors._form) { %><div class="alert error"><%- icon('alert') %><%= errors._form %></div><% } else if (Object.keys(errors).length) { %><div class="alert error"><%- icon('alert') %>Please correct the highlighted fields.</div><% } %>
 <% const action = row ? '/' + r.key + '/' + encodeURIComponent(String(row[r.pk])) : '/' + r.key + '/new'; %>
 <form method="post" action="<%= action %>" class="card">
   <div class="form-grid">
   <% fields.forEach(function (f) { const v = input[f.name] || ''; const locked = f.immutable && row; %>
-    <% if (f.section) { %><h3 class="wide"><%= f.section %></h3><% } %>
+    <% if (f.section) { %><h3 class="wide form-section"><%= f.section %></h3><% } %>
     <% if (f.type === 'checkbox') { %>
       <label class="check"><input type="checkbox" name="<%= f.name %>" value="1" <%= v && v !== '0' ? 'checked' : '' %>> <%= f.label %></label>
     <% } else { %>
@@ -32,11 +32,11 @@
     <% } %>
   <% }) %>
   </div>
-  <div class="btn-row"><button class="btn" type="submit">Save</button><a class="btn secondary" href="/<%= r.key %>">Cancel</a></div>
+  <div class="btn-row form-actions"><button class="btn" type="submit"><%- icon('save') %>Save</button><a class="btn secondary" href="/<%= r.key %>">Cancel</a></div>
 </form>
 <% if (row) { %>
-<form method="post" action="<%= action %>/delete" data-confirm="Delete this <%= r.singular.toLowerCase() %>? This cannot be undone." class="no-print">
-  <button class="btn danger small" type="submit">Delete <%= r.singular.toLowerCase() %></button>
+<form method="post" action="<%= action %>/delete" data-confirm="Delete this <%= r.singular.toLowerCase() %>? This cannot be undone." class="no-print danger-zone">
+  <button class="btn danger small" type="submit"><%- icon('trash') %>Delete <%= r.singular.toLowerCase() %></button>
   <span class="muted small">Records used by vouchers or other records cannot be deleted — mark them inactive instead.</span>
 </form>
 <% } %>

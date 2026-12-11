@@ -3,8 +3,8 @@
 <div class="grid">
 <% groups.forEach(function (g) { %>
   <div class="card report-list">
-    <h3 style="margin-top:0"><%= g[0] %></h3>
-    <% g[1].forEach(function (r) { %><a href="/reports/<%= r.key %>"><strong><%= r.title %></strong><br><span class="small muted"><%= r.description %></span></a><% }) %>
+    <div class="card-head"><span class="ico-chip sm tone-<%= { Tenants: 'amber', Properties: 'blue', Accounts: 'green' }[g[0]] || 'navy' %>"><%- icon({ Tenants: 'users', Properties: 'building', Accounts: 'chart' }[g[0]] || 'chart') %></span><h3><%= g[0] %></h3></div>
+    <% g[1].forEach(function (r) { %><a href="/reports/<%= r.key %>"><span class="grow"><strong><%= r.title %></strong><br><span class="small muted"><%= r.description %></span></span><%- icon('arrow', 'ico-sm') %></a><% }) %>
   </div>
 <% }) %>
 </div>

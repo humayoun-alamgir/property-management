@@ -1,15 +1,15 @@
 <%- include('../partials/head') %>
 <div class="page-head">
-  <div><h1><%= label %> <%= voucher.voucher_no %> <% if (voucher.void) { %><span class="badge void">VOID</span><% } %></h1>
+  <div><h1 class="title"><%- pageChip %><span><%= label %> <%= voucher.voucher_no %> <% if (voucher.void) { %><span class="badge void">VOID</span><% } %></span></h1></h1>
   <div class="muted"><%= dateLabel(voucher.date) %><%= voucher.billing_month ? ' · ' + monthLabel(voucher.billing_month) : '' %><%= tenant ? ' · ' : '' %><% if (tenant) { %><a href="/reports/tenant-ledger?tenant=<%= tenant.id %>"><%= tenant.name %></a><% } %></div></div>
   <div class="btn-row">
-    <% if (voucher.type === 'BILL') { %><a class="btn secondary" href="/bills/<%= voucher.id %>/print">Print bill</a><% } %>
-    <% if (voucher.type === 'COLLECTION') { %><a class="btn secondary" href="/collections/<%= voucher.id %>/receipt">Print receipt</a><% } %>
-    <button type="button" class="btn secondary" data-print>Print</button>
+    <% if (voucher.type === 'BILL') { %><a class="btn secondary" href="/bills/<%= voucher.id %>/print"><%- icon('printer') %>Print bill</a><% } %>
+    <% if (voucher.type === 'COLLECTION') { %><a class="btn secondary" href="/collections/<%= voucher.id %>/receipt"><%- icon('receipt') %>Print receipt</a><% } %>
+    <button type="button" class="btn secondary" data-print><%- icon('printer') %>Print</button>
   </div>
 </div>
 <%- include('../partials/flash') %>
-<% if (voucher.void) { %><div class="alert error">Voided on <%= voucher.voided_at %> — reason: <%= voucher.void_reason %>. It is excluded from all balances and reports.</div><% } %>
+<% if (voucher.void) { %><div class="alert error"><%- icon('alert') %>Voided on <%= voucher.voided_at %> — reason: <%= voucher.void_reason %>. It is excluded from all balances and reports.</div><% } %>
 <div class="card">
   <p><strong>Narration:</strong> <%= voucher.narration %><%= voucher.reference ? ' · Ref: ' + voucher.reference : '' %></p>
   <div class="table-wrap">
@@ -32,9 +32,9 @@
   <p class="small muted">Entered by <%= creator || '—' %> on <%= voucher.created_at %></p>
 </div>
 <% if (canVoid) { %>
-<form method="post" action="/vouchers/<%= voucher.id %>/void" class="card inline no-print" data-confirm="Void this voucher? It will be removed from all balances.">
+<form method="post" action="/vouchers/<%= voucher.id %>/void" class="card inline no-print danger-zone" data-confirm="Void this voucher? It will be removed from all balances.">
   <div class="field" style="flex:1;min-width:240px"><label for="reason">Void this voucher — reason *</label><input id="reason" name="reason" required placeholder="e.g. wrong meter reading, will re-enter"></div>
-  <div class="field"><button class="btn danger" type="submit">Void voucher</button></div>
+  <div class="field"><button class="btn danger" type="submit"><%- icon('ban') %>Void voucher</button></div>
 </form>
 <% } %>
 <%- include('../partials/foot') %>

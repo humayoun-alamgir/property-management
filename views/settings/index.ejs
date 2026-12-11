@@ -1,6 +1,6 @@
 <%- include('../partials/head') %>
-<div class="page-head"><h1>Business Profile</h1><a class="btn secondary" href="/settings/backup">⬇ Download database backup</a></div>
-<% if (saved) { %><div class="alert ok">Saved.</div><% } %>
+<div class="page-head"><h1 class="title"><%- pageChip %><span>Business Profile</span></h1></h1><a class="btn secondary" href="/settings/backup"><%- icon('download') %>Download backup</a></div>
+<% if (saved) { %><div class="alert ok"><%- icon('check') %>Saved.</div><% } %>
 <form method="post" action="/settings" class="card">
   <div class="form-grid">
   <% Object.keys(keys).forEach(function (k) { %>
@@ -14,10 +14,10 @@
     </div>
   <% }) %>
   </div>
-  <button class="btn" type="submit">Save</button>
+  <div class="btn-row form-actions"><button class="btn" type="submit"><%- icon('save') %>Save</button></div>
 </form>
-<div class="card small muted">
+<div class="alert info small"><%- icon('info') %><span>
   The whole database is a single file. Back it up regularly with the button above (or copy <code>data/property.db</code> while the app is stopped).
-  To restore: stop the app, replace <code>data/property.db</code> with the backup file, start the app.
+  To restore: stop the app, replace <code>data/property.db</code> with the backup file, start the app.</span>
 </div>
 <%- include('../partials/foot') %>
