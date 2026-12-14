@@ -5,3 +5,11 @@ data/.secret
 data/backups/
 *.accdb
 .DS_Store
+AGENTS.md
+
+# Next.js
+.next/
+next-env.d.ts
+*.tsbuildinfo
+data/restore/
+data/.session-epoch

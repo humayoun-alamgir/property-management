@@ -1,4 +1,0 @@
-<% if (locals.error) { %><div class="alert error" role="alert"><%- icon('alert') %><span><%= error %></span></div><% } %>
-<% if (query.saved === '1') { %><div class="alert ok"><%- icon('check') %><span>Saved.</span></div><% } %>
-<% if (query.deleted === '1') { %><div class="alert ok"><%- icon('check') %><span>Deleted.</span></div><% } %>
-<% if (query.created === '1' || locals.created) { %><div class="alert ok no-print"><%- icon('check') %><span>Saved successfully.</span></div><% } %>

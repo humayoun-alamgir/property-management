@@ -1,9 +1,9 @@
 /**
  * Inline SVG icon set (24×24, stroke-based, inherits `currentColor`).
  * Kept in code rather than a font/CDN so the app works offline and under the strict CSP.
- * Usage in views: <%- icon('wallet') %>  or  <%- icon('wallet', 'ico-lg') %>
+ * Rendered by <Icon name="wallet" /> (src/components/ui.tsx).
  */
-const PATHS = {
+export const ICON_PATHS = {
   dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
   wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
   bill: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>',
@@ -43,15 +43,10 @@ const PATHS = {
   flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
 } as const satisfies Record<string, string>;
 
-export type IconName = keyof typeof PATHS;
+export type IconName = keyof typeof ICON_PATHS;
 
 export function isIconName(v: string): v is IconName {
-  return Object.hasOwn(PATHS, v);
-}
-
-export function icon(name: IconName, cls = ""): string {
-  const extra = /^[\w -]*$/.test(cls) ? cls : "";
-  return `<svg class="ico ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${PATHS[name]}</svg>`;
+  return Object.hasOwn(ICON_PATHS, v);
 }
 
 export type Tone = "navy" | "blue" | "cyan" | "green" | "amber" | "red";
@@ -75,8 +70,8 @@ const SECTIONS: ReadonlyArray<readonly [prefix: string, icon: IconName, tone: To
   ["/account", "key", "navy"],
 ];
 
-export function pageChip(path: string): string {
+/** Icon and colour for the section a path belongs to (page header chips). */
+export function sectionOf(path: string): { icon: IconName; tone: Tone } {
   const hit = SECTIONS.filter(([prefix]) => path === prefix || path.startsWith(`${prefix}/`)).sort((a, b) => b[0].length - a[0].length)[0];
-  const [, name, tone] = hit ?? ["", "info", "navy"];
-  return `<span class="ico-chip tone-${tone}">${icon(name)}</span>`;
+  return hit ? { icon: hit[1], tone: hit[2] } : { icon: "info", tone: "navy" };
 }

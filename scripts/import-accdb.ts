@@ -10,10 +10,10 @@
  */
 import MDBReader from "mdb-reader";
 import { copyFileSync, existsSync, readFileSync, rmSync } from "node:fs";
-import { DB_PATH, openDb, type DB } from "../src/db.ts";
-import { hashPassword, type Permission } from "../src/lib/auth.ts";
-import { monthLabel, parseMoney, parseMonthLabel } from "../src/lib/format.ts";
-import { LedgerError, postVoucher, type LineInput, type VoucherType } from "../src/services/ledger.ts";
+import { DB_PATH, openDb, type DB } from "../src/server/db";
+import { hashPassword, type Permission } from "../src/server/auth";
+import { monthLabel, parseMoney, parseMonthLabel } from "../src/lib/format";
+import { LedgerError, postVoucher, type LineInput, type VoucherType } from "../src/server/services/ledger";
 
 type Row = Record<string, unknown>;
 
