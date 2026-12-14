@@ -12,6 +12,7 @@
   // Confirm before destructive submits.
   document.querySelectorAll("form[data-confirm]").forEach((form) => {
     form.addEventListener("submit", (e) => {
+      if (e.submitter && e.submitter.hasAttribute("data-no-confirm")) return;
       if (!window.confirm(form.dataset.confirm)) e.preventDefault();
     });
   });

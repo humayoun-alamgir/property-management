@@ -1,5 +1,5 @@
 <%- include('../partials/head') %>
-<div class="page-head"><h1 class="title"><%- pageChip %><span>Business Profile</span></h1></h1><a class="btn secondary" href="/settings/backup"><%- icon('download') %>Download backup</a></div>
+<div class="page-head"><h1 class="title"><%- pageChip %><span>Business Profile</span></h1><div class="btn-row"><a class="btn secondary" href="/settings/backup"><%- icon('download') %>Download backup</a><% if (user.isAdmin) { %><a class="btn secondary" href="/settings/restore"><%- icon('save') %>Restore backup</a><% } %></div></div>
 <% if (saved) { %><div class="alert ok"><%- icon('check') %>Saved.</div><% } %>
 <form method="post" action="/settings" class="card">
   <div class="form-grid">
@@ -18,6 +18,6 @@
 </form>
 <div class="alert info small"><%- icon('info') %><span>
   The whole database is a single file. Back it up regularly with the button above (or copy <code>data/property.db</code> while the app is stopped).
-  To restore: stop the app, replace <code>data/property.db</code> with the backup file, start the app.</span>
+  To restore, an administrator can use <strong>Restore backup</strong>.</span>
 </div>
 <%- include('../partials/foot') %>

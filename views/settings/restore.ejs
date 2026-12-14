@@ -1,0 +1,49 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div><h1 class="title"><%- pageChip %><span>Restore Backup</span></h1><div class="muted">Replace all current data with a backup file</div></div>
+  <a class="btn secondary" href="/settings/backup"><%- icon('download') %>Download current backup</a>
+</div>
+<% if (error) { %><div class="alert error" role="alert"><%- icon('alert') %><span><%= error %></span></div><% } %>
+
+<% if (!staged) { %>
+<div class="grid restore-grid">
+  <form method="post" action="/settings/restore" enctype="multipart/form-data" class="card">
+    <div class="card-head"><span class="ico-chip sm tone-blue"><%- icon('download') %></span><h3>Step 1 — Upload a backup</h3></div>
+    <p class="muted small">Choose a <strong>.db</strong> file made with <em>Download backup</em>. Nothing changes yet: the file is checked first and you will see what it contains before confirming.</p>
+    <div class="field"><label for="backup">Backup file</label><input id="backup" type="file" name="backup" accept=".db,.sqlite,.sqlite3,application/octet-stream" required></div>
+    <div class="btn-row form-actions"><button class="btn" type="submit"><%- icon('search') %>Check backup</button></div>
+  </form>
+  <div class="card">
+    <div class="card-head"><span class="ico-chip sm tone-amber"><%- icon('info') %></span><h3>What happens</h3></div>
+    <ul class="steps">
+      <li>The file is checked for damage and must be a backup from this app.</li>
+      <li>Older backups are upgraded to the current version automatically.</li>
+      <li>Before replacing anything, the current data is saved to <code>data/backups/</code> on the server.</li>
+      <li>Everyone is signed out. Sign in again with a username and password <strong>from the backup</strong>.</li>
+    </ul>
+  </div>
+</div>
+<% } else { const s = staged; %>
+<div class="card">
+  <div class="card-head"><span class="ico-chip sm tone-green"><%- icon('check') %></span><h3>Step 2 — Backup checked: confirm restore</h3></div>
+  <div class="restore-summary">
+    <div><span class="label">File</span><strong><%= s.originalName %></strong><span class="small muted"><%= (s.sizeBytes / 1024 / 1024).toFixed(2) %> MB</span></div>
+    <div><span class="label">Business</span><strong><%= s.business || '—' %></strong></div>
+    <div><span class="label">Tenants</span><strong><%= s.tenants %></strong><span class="small muted"><%= s.activeTenants %> active · <%= s.properties %> properties</span></div>
+    <div><span class="label">Vouchers</span><strong><%= s.vouchers %></strong><span class="small muted"><%= s.voidVouchers %> void</span></div>
+    <div><span class="label">Latest voucher</span><strong><%= s.lastVoucherDate ? dateLabel(s.lastVoucherDate) : 'No vouchers' %></strong><span class="small muted"><%= s.firstVoucherDate ? 'from ' + dateLabel(s.firstVoucherDate) : '' %></span></div>
+    <div><span class="label">Total receivable</span><strong><%= money(s.receivable) %></strong></div>
+    <div><span class="label">Administrators</span><strong><%= s.admins.join(', ') %></strong><span class="small muted"><%= s.users %> active user<%= s.users === 1 ? '' : 's' %></span></div>
+  </div>
+  <% if (s.upgraded) { %><div class="alert info small"><%- icon('info') %><span>This backup is from an older version and will be upgraded automatically.</span></div><% } %>
+  <div class="alert warn"><%- icon('alert') %><span><strong>All current data will be replaced</strong> by this backup, including users and passwords. A copy of the current data is saved on the server first. Everyone will be signed out.</span></div>
+  <form method="post" action="/settings/restore/<%= s.token %>/confirm" data-confirm="Replace ALL current data with this backup?">
+    <label class="check" style="padding-top:0"><input type="checkbox" name="understand" value="1" required> I understand the current data will be replaced</label>
+    <div class="btn-row form-actions">
+      <button class="btn danger" type="submit"><%- icon('download') %>Restore this backup</button>
+      <button class="btn secondary" type="submit" formaction="/settings/restore/<%= s.token %>/cancel" formnovalidate data-no-confirm><%- icon('back') %>Cancel</button>
+    </div>
+  </form>
+</div>
+<% } %>
+<%- include('../partials/foot') %>

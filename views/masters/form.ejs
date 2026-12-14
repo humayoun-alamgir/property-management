@@ -1,6 +1,6 @@
 <%- include('../partials/head') %>
 <div class="page-head">
-  <h1 class="title"><%- pageChip %><span><%= title %></span></h1></h1>
+  <h1 class="title"><%- pageChip %><span><%= title %></span></h1>
   <a class="btn secondary" href="/<%= r.key %>"><%- icon('back') %><%= r.title %></a>
 </div>
 <% if (errors._form) { %><div class="alert error"><%- icon('alert') %><%= errors._form %></div><% } else if (Object.keys(errors).length) { %><div class="alert error"><%- icon('alert') %>Please correct the highlighted fields.</div><% } %>

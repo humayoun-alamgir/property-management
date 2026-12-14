@@ -1,4 +1,6 @@
-import { Router } from "express";
+import { type Request, type RequestHandler, type Response, Router } from "express";
+import multer from "multer";
+import { randomBytes } from "node:crypto";
 import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { DATA_DIR, getDb } from "../db.ts";
@@ -7,7 +9,38 @@ import {
 } from "../lib/auth.ts";
 import { todayIso } from "../lib/format.ts";
 import { arr, body, idParam, str } from "../lib/http.ts";
+import { signOutEveryone } from "../lib/session.ts";
 import { getSettings, SETTING_KEYS, type SettingKey } from "../services/documents.ts";
+import { applyStaged, cleanupRestoreDir, discardStaged, getStaged, RESTORE_DIR, RestoreError, stageBackup } from "../services/restore.ts";
+
+const MAX_BACKUP_BYTES = 512 * 1024 * 1024;
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      mkdirSync(RESTORE_DIR, { recursive: true });
+      cb(null, RESTORE_DIR);
+    },
+    filename: (_req, _file, cb) => cb(null, `upload-${randomBytes(12).toString("hex")}.tmp`),
+  }),
+  limits: { fileSize: MAX_BACKUP_BYTES, files: 1, fields: 5 },
+});
+
+function renderRestore(res: Response, status: number, error?: string): void {
+  res.status(status).render("settings/restore", { title: "Restore Backup", staged: null, error });
+}
+
+/** Accepts one file field named "backup"; upload errors become a friendly message on the restore page. */
+const receiveBackup: RequestHandler = (req: Request, res: Response, next) => {
+  upload.single("backup")(req, res, (err: unknown) => {
+    if (!err) return next();
+    if (err instanceof multer.MulterError) {
+      const msg = err.code === "LIMIT_FILE_SIZE" ? "The file is too large (limit 512 MB)." : "The upload failed. Choose one backup file and try again.";
+      return renderRestore(res, 422, msg);
+    }
+    next(err);
+  });
+};
 
 function safeNext(v: unknown): string {
   const s = str(v);
@@ -92,6 +125,48 @@ export function adminRouter(): Router {
       rmSync(file, { force: true });
       next(err);
     }
+  });
+
+  // ------------------------------------------------------------ restore from backup (admins only)
+  router.get("/settings/restore", requireAdmin, (_req, res) => {
+    cleanupRestoreDir();
+    renderRestore(res, 200);
+  });
+
+  router.post("/settings/restore", requireAdmin, receiveBackup, (req, res) => {
+    if (!req.file) return renderRestore(res, 422, "Choose a backup file to upload.");
+    try {
+      const staged = stageBackup(req.file.path, req.file.originalname);
+      res.render("settings/restore", { title: "Restore Backup", staged, error: undefined });
+    } catch (err) {
+      if (err instanceof RestoreError) return renderRestore(res, 422, err.message);
+      throw err;
+    }
+  });
+
+  router.post("/settings/restore/:token/cancel", requireAdmin, (req, res) => {
+    discardStaged(str(req.params["token"]));
+    res.redirect("/settings/restore");
+  });
+
+  router.post("/settings/restore/:token/confirm", requireAdmin, async (req, res) => {
+    const token = str(req.params["token"]);
+    const staged = getStaged(token);
+    if (!staged) return renderRestore(res, 410, "This restore has expired or was already used. Upload the backup again.");
+    if (body(req)["understand"] === undefined) {
+      return res.status(422).render("settings/restore", { title: "Restore Backup", staged, error: "Tick the box to confirm you understand the current data will be replaced." });
+    }
+    try {
+      const safetyName = await applyStaged(token);
+      console.log(`Database restored from "${staged.originalName}" by ${req.user!.username}. Previous data saved as backups/${safetyName}`);
+    } catch (err) {
+      if (err instanceof RestoreError) return renderRestore(res, 409, err.message);
+      throw err;
+    }
+    // User ids in the restored data may belong to different people: sign everyone out.
+    signOutEveryone();
+    req.session = null;
+    res.redirect("/login?restored=1");
   });
 
   // ------------------------------------------------------------ users

@@ -1,6 +1,6 @@
 <%- include('../partials/head') %>
 <div class="page-head">
-  <div><h1 class="title"><%- pageChip %><span><%= label %> <%= voucher.voucher_no %> <% if (voucher.void) { %><span class="badge void">VOID</span><% } %></span></h1></h1>
+  <div><h1 class="title"><%- pageChip %><span><%= label %> <%= voucher.voucher_no %> <% if (voucher.void) { %><span class="badge void">VOID</span><% } %></span></h1>
   <div class="muted"><%= dateLabel(voucher.date) %><%= voucher.billing_month ? ' · ' + monthLabel(voucher.billing_month) : '' %><%= tenant ? ' · ' : '' %><% if (tenant) { %><a href="/reports/tenant-ledger?tenant=<%= tenant.id %>"><%= tenant.name %></a><% } %></div></div>
   <div class="btn-row">
     <% if (voucher.type === 'BILL') { %><a class="btn secondary" href="/bills/<%= voucher.id %>/print"><%- icon('printer') %>Print bill</a><% } %>

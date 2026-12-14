@@ -1,12 +1,12 @@
-import cookieSession from "cookie-session";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { statSync } from "node:fs";
 import { join } from "node:path";
-import { DATA_DIR, DB_PATH, getDb, ROOT } from "./db.ts";
+import { DB_PATH, getDb, ROOT } from "./db.ts";
 import { attachUser, hashPassword, requireLogin } from "./lib/auth.ts";
 import * as fmt from "./lib/format.ts";
 import { icon, pageChip } from "./lib/icons.ts";
+import { sessionMiddleware } from "./lib/session.ts";
 import { adminRouter } from "./routes/admin.ts";
 import { billsRouter } from "./routes/bills.ts";
 import { collectionsRouter } from "./routes/collections.ts";
@@ -17,14 +17,6 @@ import { getSettings } from "./services/documents.ts";
 
 const PORT = Number(process.env.PORT ?? 9003);
 const HOST = process.env.HOST ?? "0.0.0.0";
-
-function sessionSecret(): string {
-  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
-  mkdirSync(DATA_DIR, { recursive: true });
-  const file = join(DATA_DIR, ".secret");
-  if (!existsSync(file)) writeFileSync(file, randomBytes(32).toString("hex"), { mode: 0o600 });
-  return readFileSync(file, "utf8").trim();
-}
 
 /** First run: create an admin account so someone can sign in. */
 function ensureAdmin(): void {
@@ -58,16 +50,7 @@ app.use((_req, res, next) => {
 });
 app.use("/static", express.static(join(ROOT, "public"), { maxAge: "1h" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb", parameterLimit: 5000 }));
-app.use(
-  cookieSession({
-    name: "pm_session",
-    keys: [sessionSecret()],
-    maxAge: 12 * 60 * 60 * 1000,
-    httpOnly: true,
-    sameSite: "strict", // blocks cross-site form posts (CSRF) for this internal app
-    secure: process.env.COOKIE_SECURE === "1",
-  }),
-);
+app.use(sessionMiddleware);
 app.use(attachUser);
 app.use((req, res, next) => {
   Object.assign(res.locals, fmt, {

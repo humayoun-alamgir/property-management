@@ -7,7 +7,7 @@
      return String(c);
    } %>
 <div class="page-head">
-  <div><h1 class="title"><%- pageChip %><span><%= report.title %></span></h1></h1><% if (report.subtitle) { %><div class="muted"><%= report.subtitle %></div><% } %></div>
+  <div><h1 class="title"><%- pageChip %><span><%= report.title %></span></h1><% if (report.subtitle) { %><div class="muted"><%= report.subtitle %></div><% } %></div>
   <div class="btn-row no-print"><a class="btn secondary" href="/reports">All reports</a><button type="button" class="btn secondary" data-print><%- icon('printer') %>Print</button></div>
 </div>
 <% if (report.filters.length) { %>

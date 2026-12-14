@@ -3,6 +3,7 @@
   <form method="post" action="/login" class="card login-card">
     <img class="login-logo" src="/static/logo.png?v=<%= assetV %>" alt="<%= business %>">
     <p class="muted login-sub">Sign in to continue</p>
+    <% if (query.restored === '1') { %><div class="alert ok"><%- icon('check') %><span>Backup restored. Sign in with a user from the restored data.</span></div><% } %>
     <% if (error) { %><div class="alert error"><%- icon('alert') %><%= error %></div><% } %>
     <input type="hidden" name="next" value="<%= next %>">
     <div class="field"><label for="u">Username</label><input id="u" name="username" value="<%= username %>" autocomplete="username" required autofocus></div>

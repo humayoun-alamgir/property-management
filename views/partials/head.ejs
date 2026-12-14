@@ -39,6 +39,7 @@
       <div class="menu">
         <% if (can('masters')) { %><a href="/accounts"><%- icon('journal') %>Chart of accounts</a><a href="/gas-categories"><%- icon('flame') %>Gas bill rates</a><% } %>
         <% if (can('settings')) { %><a href="/settings"><%- icon('settings') %>Business profile</a><a href="/settings/backup"><%- icon('download') %>Download backup</a><% } %>
+        <% if (user.isAdmin) { %><a href="/settings/restore"><%- icon('save') %>Restore backup</a><% } %>
         <% if (user.isAdmin) { %><a href="/users"><%- icon('lock') %>Users &amp; permissions</a><% } %>
       </div>
     </details>

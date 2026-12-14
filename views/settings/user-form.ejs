@@ -1,5 +1,5 @@
 <%- include('../partials/head') %>
-<div class="page-head"><h1 class="title"><%- pageChip %><span><%= title %></span></h1></h1><a class="btn secondary" href="/users"><%- icon('back') %>Users</a></div>
+<div class="page-head"><h1 class="title"><%- pageChip %><span><%= title %></span></h1><a class="btn secondary" href="/users"><%- icon('back') %>Users</a></div>
 <% if (error) { %><div class="alert error"><%- icon('alert') %><%= error %></div><% } %>
 <form method="post" action="<%= u && u.id ? '/users/' + u.id : '/users/new' %>" class="card" style="max-width:640px">
   <div class="field"><label for="un">Username *</label><input id="un" name="username" value="<%= u ? u.username : '' %>" required></div>

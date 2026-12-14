@@ -267,6 +267,16 @@ legend { font-weight: 700; padding: 0 6px; color: var(--brand-navy); }
 .shortcut { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 10px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--brand-navy); font-weight: 600; font-size: .9rem; box-shadow: var(--shadow); transition: box-shadow .15s, transform .15s, border-color .15s; }
 .shortcut:hover { text-decoration: none; transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: #c9dcef; }
 
+/* restore */
+.restore-grid { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.steps { margin: 0; padding-left: 20px; }
+.steps li { margin-bottom: 8px; }
+.restore-summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.restore-summary > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: #fafcfe; }
+.restore-summary .label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.restore-summary strong { color: var(--brand-navy); word-break: break-word; }
+input[type="file"] { font: inherit; padding: 10px; border: 1px dashed #aebdd0; border-radius: 8px; background: #fafcfe; width: 100%; }
+
 /* bill entry */
 .bill-table td { vertical-align: middle; padding: 7px 12px; }
 .bill-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 24px; padding: 14px 16px; margin-bottom: 16px; border-radius: 10px; background: linear-gradient(120deg, var(--primary-soft), #f4fbfe); border: 1px solid #d3e7f5; font-size: .93rem; }

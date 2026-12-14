@@ -1,6 +1,6 @@
 <%- include('../partials/head') %>
 <div class="page-head">
-  <h1 class="title"><%- pageChip %><span>Bills — <%= monthLabel(month) %></span></h1></h1>
+  <h1 class="title"><%- pageChip %><span>Bills — <%= monthLabel(month) %></span></h1>
   <div class="btn-row">
     <form class="inline" method="get"><input type="month" name="month" value="<%= month %>" aria-label="Month"><button class="btn secondary"><%- icon('filter') %>Show</button></form>
     <a class="btn secondary" href="/bills/print?month=<%= month %>"><%- icon('printer') %>Print all</a>

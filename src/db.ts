@@ -1,5 +1,5 @@
 import Database from "better-sqlite3";
-import { mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,12 +10,21 @@ export const DB_PATH = resolve(process.env.DB_PATH ?? join(DATA_DIR, "property.d
 
 export type DB = Database.Database;
 
+function migrationFiles(): string[] {
+  return readdirSync(join(here, "db"))
+    .filter((f) => /^\d{3}_.+\.sql$/.test(f))
+    .sort();
+}
+
+/** Highest schema version this build of the app knows about. */
+export function latestSchemaVersion(): number {
+  return Math.max(0, ...migrationFiles().map((f) => Number(f.slice(0, 3))));
+}
+
 /** Applies every src/db/NNN_*.sql file whose number is above PRAGMA user_version. */
 function migrate(db: DB): void {
   const dir = join(here, "db");
-  const files = readdirSync(dir)
-    .filter((f) => /^\d{3}_.+\.sql$/.test(f))
-    .sort();
+  const files = migrationFiles();
   const current = db.pragma("user_version", { simple: true }) as number;
   for (const file of files) {
     const version = Number(file.slice(0, 3));
@@ -76,4 +85,30 @@ let instance: DB | undefined;
 export function getDb(): DB {
   instance ??= openDb();
   return instance;
+}
+
+/**
+ * Replaces the live database with an already-validated file, after writing a safety copy of the
+ * current one to `safetyBackupPath`. `stagedPath` must be on the same filesystem as DB_PATH so the
+ * final rename is atomic. Everything after the safety backup runs synchronously, so no request can
+ * touch the database while the file is being swapped.
+ */
+export async function replaceDatabase(stagedPath: string, safetyBackupPath: string): Promise<void> {
+  mkdirSync(dirname(safetyBackupPath), { recursive: true });
+  await getDb().backup(safetyBackupPath);
+
+  const current = getDb();
+  current.pragma("wal_checkpoint(TRUNCATE)");
+  current.close();
+  instance = undefined;
+  try {
+    for (const suffix of ["-wal", "-shm"]) rmSync(DB_PATH + suffix, { force: true });
+    renameSync(stagedPath, DB_PATH);
+  } catch (err) {
+    // The live file was not replaced (rename is atomic); reopen it and report the failure.
+    if (!existsSync(DB_PATH)) copyFileSync(safetyBackupPath, DB_PATH);
+    instance = openDb();
+    throw err;
+  }
+  instance = openDb();
 }

@@ -12,14 +12,9 @@ npm start            # http://localhost:9003
 On first start with an empty database, an `admin` user is created and its password is printed in the console.
 Settings via env vars: `PORT` (9003), `HOST` (0.0.0.0, reachable from the office LAN), `DATA_DIR` (./data), `DB_PATH`, `ADMIN_PASSWORD`, `COOKIE_SECURE=1` when served over HTTPS.
 
-## Import from Access
+## Migration from Access (one-time, retired)
 
-```bash
-npm run import-accdb -- "Property Management_5.03_01 November 2026.accdb"           # into an empty DB
-npm run import-accdb -- "file.accdb" --replace                                        # overwrite (backs up first)
-```
-
-The importer brings over business profile, chart of accounts, owners, locations and rates, properties, gas rates, tenants, employees, users (they keep their Access passwords, now hashed) and every journal row (`Detail_data`). Rows are grouped into balanced Bill, Money Receipt or Journal vouchers. Photos, NID images and attachments are **not** imported.
+The data was migrated once from the old Access app with `npm run import-accdb -- "file.accdb" [--replace]`. Access is no longer used; the script is kept only for reference and is not part of normal operation.
 
 ## How it works
 
@@ -38,7 +33,9 @@ Key accounts: `AR` receivable, `ADVR`/`ADV` advance received/adjusted, `SECR` se
 
 ## Backup
 
-Setup → _Download backup_ gives a consistent copy of the database while the app runs. To restore, stop the app, replace `data/property.db`, and start it again.
+- **Export:** Setup → _Download backup_ gives a consistent `.db` copy of the database while the app runs.
+- **Restore (admins):** Setup → _Restore backup_. Upload a `.db` backup; it is checked (SQLite header, integrity check, required tables, schema version, at least one active admin) and upgraded to the current schema on a staged copy, and a summary is shown. On confirmation the current data is saved to `data/backups/pre-restore-<time>.db`, the file is swapped in without a restart, and every user is signed out (user ids in the backup may belong to different people). Backups made by a newer app version are refused.
+- **Manual restore (if the app won't start):** stop the app, replace `data/property.db` with the backup and delete any `property.db-wal` / `property.db-shm` next to it, then start the app.
 
 ## Checks
 

@@ -1,6 +1,6 @@
 <%- include('../partials/head') %>
 <div class="page-head">
-  <h1 class="title"><%- pageChip %><span><%= r.title %></span></h1></h1>
+  <h1 class="title"><%- pageChip %><span><%= r.title %></span></h1>
   <div class="btn-row">
     <form class="inline" method="get"><input name="q" value="<%= q %>" placeholder="Search…" aria-label="Search"><button class="btn secondary" type="submit"><%- icon('search') %>Search</button></form>
     <a class="btn" href="/<%= r.key %>/new"><%- icon('plus') %>New <%= r.singular.toLowerCase() %></a>
